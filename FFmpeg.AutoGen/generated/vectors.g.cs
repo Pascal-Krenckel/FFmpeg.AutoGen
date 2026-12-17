@@ -123,12 +123,92 @@ public static unsafe partial class vectors
     public static av_bsf_get_null_filter_delegate av_bsf_get_null_filter;
     
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate _AVBitStreamFilterGraph* av_bsf_graph_alloc_delegate();
+    public static av_bsf_graph_alloc_delegate av_bsf_graph_alloc;
+    
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate int av_bsf_graph_alloc_filter_delegate(_AVBitStreamFilterContext** @filt_ctx, _AVBitStreamFilter* @filter,     
+    #if NETSTANDARD2_1_OR_GREATER || NET
+    [MarshalAs(UnmanagedType.LPUTF8Str)]
+    #else
+    [MarshalAs(UnmanagedType.CustomMarshaler, MarshalTypeRef = typeof(UTF8Marshaler))]
+    #endif
+    string @name, _AVBitStreamFilterGraph* @graph);
+    public static av_bsf_graph_alloc_filter_delegate av_bsf_graph_alloc_filter;
+    
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate int av_bsf_graph_alloc_filter_str_delegate(_AVBitStreamFilterContext** @filt_ctx, _AVBitStreamFilter* @filter, byte* @name, _AVBitStreamFilterGraph* @graph);
+    public static av_bsf_graph_alloc_filter_str_delegate av_bsf_graph_alloc_filter_str;
+    
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate int av_bsf_graph_config_delegate(_AVBitStreamFilterGraph* @graphctx, void* @log_ctx);
+    public static av_bsf_graph_config_delegate av_bsf_graph_config;
+    
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate int av_bsf_graph_create_filter_delegate(_AVBitStreamFilterContext** @filt_ctx, _AVBitStreamFilter* @filt,     
+    #if NETSTANDARD2_1_OR_GREATER || NET
+    [MarshalAs(UnmanagedType.LPUTF8Str)]
+    #else
+    [MarshalAs(UnmanagedType.CustomMarshaler, MarshalTypeRef = typeof(UTF8Marshaler))]
+    #endif
+    string @name, _AVDictionary** @options, _AVBitStreamFilterGraph* @graph_ctx);
+    public static av_bsf_graph_create_filter_delegate av_bsf_graph_create_filter;
+    
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate int av_bsf_graph_create_filter_str_delegate(_AVBitStreamFilterContext** @filt_ctx, _AVBitStreamFilter* @filt, byte* @name, _AVDictionary** @options, _AVBitStreamFilterGraph* @graph_ctx);
+    public static av_bsf_graph_create_filter_str_delegate av_bsf_graph_create_filter_str;
+    
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate void av_bsf_graph_free_delegate(_AVBitStreamFilterGraph** @graph);
+    public static av_bsf_graph_free_delegate av_bsf_graph_free;
+    
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate _AVBitStreamFilterContext* av_bsf_graph_get_filter_delegate(_AVBitStreamFilterGraph* @graph,     
+    #if NETSTANDARD2_1_OR_GREATER || NET
+    [MarshalAs(UnmanagedType.LPUTF8Str)]
+    #else
+    [MarshalAs(UnmanagedType.CustomMarshaler, MarshalTypeRef = typeof(UTF8Marshaler))]
+    #endif
+    string @name);
+    public static av_bsf_graph_get_filter_delegate av_bsf_graph_get_filter;
+    
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate _AVBitStreamFilterContext* av_bsf_graph_get_filter_str_delegate(_AVBitStreamFilterGraph* @graph, byte* @name);
+    public static av_bsf_graph_get_filter_str_delegate av_bsf_graph_get_filter_str;
+    
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate int av_bsf_graph_source_needs_input_delegate(_AVBitStreamFilterGraph* @graph);
+    public static av_bsf_graph_source_needs_input_delegate av_bsf_graph_source_needs_input;
+    
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate int av_bsf_init_delegate(_AVBSFContext* @ctx);
     public static av_bsf_init_delegate av_bsf_init;
     
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate int av_bsf_init_dict_delegate(_AVBitStreamFilterContext* @ctx, _AVDictionary** @options);
+    public static av_bsf_init_dict_delegate av_bsf_init_dict;
+    
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate int av_bsf_init_str_delegate(_AVBitStreamFilterContext* @ctx,     
+    #if NETSTANDARD2_1_OR_GREATER || NET
+    [MarshalAs(UnmanagedType.LPUTF8Str)]
+    #else
+    [MarshalAs(UnmanagedType.CustomMarshaler, MarshalTypeRef = typeof(UTF8Marshaler))]
+    #endif
+    string @args);
+    public static av_bsf_init_str_delegate av_bsf_init_str;
+    
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate int av_bsf_init_str_str_delegate(_AVBitStreamFilterContext* @ctx, byte* @args);
+    public static av_bsf_init_str_str_delegate av_bsf_init_str_str;
+    
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate _AVBitStreamFilter* av_bsf_iterate_delegate(void** @opaque);
     public static av_bsf_iterate_delegate av_bsf_iterate;
+    
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate int av_bsf_link_delegate(_AVBitStreamFilterContext* @src, uint @srcpad, _AVBitStreamFilterContext* @dst, uint @dstpad);
+    public static av_bsf_link_delegate av_bsf_link;
     
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate _AVBSFList* av_bsf_list_alloc_delegate();
@@ -175,12 +255,49 @@ public static unsafe partial class vectors
     public static av_bsf_list_parse_str_str_delegate av_bsf_list_parse_str_str;
     
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate _AVCodecID* av_bsf_pad_get_codec_ids_delegate(_AVBitStreamFilterPad* @pads, int @pad_idx);
+    public static av_bsf_pad_get_codec_ids_delegate av_bsf_pad_get_codec_ids;
+    
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    [return: MarshalAs(UnmanagedType.CustomMarshaler, MarshalTypeRef = typeof(ConstCharPtrMarshaler))]
+    public delegate string av_bsf_pad_get_name_delegate(_AVBitStreamFilterPad* @pads, int @pad_idx);
+    public static av_bsf_pad_get_name_delegate av_bsf_pad_get_name;
+    
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate int av_bsf_receive_packet_delegate(_AVBSFContext* @ctx, _AVPacket* @pkt);
     public static av_bsf_receive_packet_delegate av_bsf_receive_packet;
     
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate int av_bsf_send_packet_delegate(_AVBSFContext* @ctx, _AVPacket* @pkt);
     public static av_bsf_send_packet_delegate av_bsf_send_packet;
+    
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate int av_bsf_sink_get_packet_delegate(_AVBitStreamFilterContext* @ctx, _AVPacket* @pkt, int @flags);
+    public static av_bsf_sink_get_packet_delegate av_bsf_sink_get_packet;
+    
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate _AVCodecParameters* av_bsf_sink_get_parameters_delegate(_AVBitStreamFilterContext* @ctx);
+    public static av_bsf_sink_get_parameters_delegate av_bsf_sink_get_parameters;
+    
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate _AVRational av_bsf_sink_get_time_base_delegate(_AVBitStreamFilterContext* @ctx);
+    public static av_bsf_sink_get_time_base_delegate av_bsf_sink_get_time_base;
+    
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate int av_bsf_source_add_packet_delegate(_AVBitStreamFilterContext* @ctx, _AVPacket* @pkt, int @flags);
+    public static av_bsf_source_add_packet_delegate av_bsf_source_add_packet;
+    
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate int av_bsf_source_close_delegate(_AVBitStreamFilterContext* @ctx, long @pts, uint @flags);
+    public static av_bsf_source_close_delegate av_bsf_source_close;
+    
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate int av_bsf_source_get_status_delegate(_AVBitStreamFilterContext* @ctx);
+    public static av_bsf_source_get_status_delegate av_bsf_source_get_status;
+    
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate int av_bsf_source_parameters_set_delegate(_AVBitStreamFilterContext* @ctx, _AVCodecParameters* @par);
+    public static av_bsf_source_parameters_set_delegate av_bsf_source_parameters_set;
     
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate _AVBufferRef* av_buffer_alloc_delegate(ulong @size);
@@ -261,6 +378,10 @@ public static unsafe partial class vectors
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate int av_buffersink_get_channels_delegate(_AVFilterContext* @ctx);
     public static av_buffersink_get_channels_delegate av_buffersink_get_channels;
+    
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate _AVChromaLocation av_buffersink_get_chroma_location_delegate(_AVFilterContext* @ctx);
+    public static av_buffersink_get_chroma_location_delegate av_buffersink_get_chroma_location;
     
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate _AVColorRange av_buffersink_get_color_range_delegate(_AVFilterContext* @ctx);
@@ -900,8 +1021,16 @@ public static unsafe partial class vectors
     public static av_file_map_str_delegate av_file_map_str;
     
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate int av_file_map_shared_delegate(int @fd, ulong @size, void** @bufptr);
+    public static av_file_map_shared_delegate av_file_map_shared;
+    
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate void av_file_unmap_delegate(byte* @bufptr, ulong @size);
     public static av_file_unmap_delegate av_file_unmap;
+    
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate void av_file_unmap_shared_delegate(void* @bufptr, ulong @size);
+    public static av_file_unmap_shared_delegate av_file_unmap_shared;
     
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate int av_filename_number_test_delegate(    
@@ -1404,6 +1533,10 @@ public static unsafe partial class vectors
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate int av_hwframe_get_buffer_delegate(_AVBufferRef* @hwframe_ctx, _AVFrame* @frame, int @flags);
     public static av_hwframe_get_buffer_delegate av_hwframe_get_buffer;
+    
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate int av_hwframe_get_transfer_buffer_delegate(_AVBufferRef* @hwframe_ctx, _AVFrame* @frame);
+    public static av_hwframe_get_transfer_buffer_delegate av_hwframe_get_transfer_buffer;
     
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate int av_hwframe_map_delegate(_AVFrame* @dst, _AVFrame* @src, int @flags);
@@ -3032,6 +3165,10 @@ public static unsafe partial class vectors
     public static avcodec_descriptor_next_delegate avcodec_descriptor_next;
     
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate int avcodec_encode_reconfigure_delegate(_AVCodecContext* @avctx, _AVDictionary** @options);
+    public static avcodec_encode_reconfigure_delegate avcodec_encode_reconfigure;
+    
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate int avcodec_encode_subtitle_delegate(_AVCodecContext* @avctx, byte* @buf, int @buf_size, _AVSubtitle* @sub);
     public static avcodec_encode_subtitle_delegate avcodec_encode_subtitle;
     
@@ -3494,6 +3631,10 @@ public static unsafe partial class vectors
     public static avfilter_graph_set_auto_convert_delegate avfilter_graph_set_auto_convert;
     
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate int avfilter_graph_set_max_buffered_frames_delegate(_AVFilterGraph* @graph, _AVMediaType @type, uint @frames);
+    public static avfilter_graph_set_max_buffered_frames_delegate avfilter_graph_set_max_buffered_frames;
+    
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate int avfilter_init_dict_delegate(_AVFilterContext* @ctx, _AVDictionary** @options);
     public static avfilter_init_dict_delegate avfilter_init_dict;
     
@@ -3720,6 +3861,10 @@ public static unsafe partial class vectors
     public static avformat_stream_group_add_stream_delegate avformat_stream_group_add_stream;
     
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate int avformat_stream_group_add_stream_group_delegate(_AVStreamGroup* @stg, _AVStreamGroup* @group);
+    public static avformat_stream_group_add_stream_group_delegate avformat_stream_group_add_stream_group;
+    
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate _AVStreamGroup* avformat_stream_group_create_delegate(_AVFormatContext* @s, _AVStreamGroupParamsType @type, _AVDictionary** @options);
     public static avformat_stream_group_create_delegate avformat_stream_group_create;
     
@@ -3858,6 +4003,20 @@ public static unsafe partial class vectors
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate int avio_open_dir_str_delegate(_AVIODirContext** @s, byte* @url, _AVDictionary** @options);
     public static avio_open_dir_str_delegate avio_open_dir_str;
+    
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate int avio_open_dir2_delegate(_AVIODirContext** @s,     
+    #if NETSTANDARD2_1_OR_GREATER || NET
+    [MarshalAs(UnmanagedType.LPUTF8Str)]
+    #else
+    [MarshalAs(UnmanagedType.CustomMarshaler, MarshalTypeRef = typeof(UTF8Marshaler))]
+    #endif
+    string @url, _AVIOInterruptCB* @int_cb, _AVDictionary** @options);
+    public static avio_open_dir2_delegate avio_open_dir2;
+    
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate int avio_open_dir2_str_delegate(_AVIODirContext** @s, byte* @url, _AVIOInterruptCB* @int_cb, _AVDictionary** @options);
+    public static avio_open_dir2_str_delegate avio_open_dir2_str;
     
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate int avio_open_dyn_buf_delegate(_AVIOContext** @s);

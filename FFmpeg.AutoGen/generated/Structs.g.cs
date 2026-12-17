@@ -40,6 +40,42 @@ public unsafe partial struct _AVBitStreamFilter
     public _AVClass* @priv_class;
 }
 
+/// <summary>An instance of a filter</summary>
+public unsafe partial struct _AVBitStreamFilterContext
+{
+    /// <summary>A class for logging and AVOptions</summary>
+    public _AVClass* @av_class;
+    /// <summary>The bitstream filter this context is an instance of.</summary>
+    public _AVBitStreamFilter* @filter;
+    /// <summary>name of this filter instance</summary>
+    public byte* @name;
+    /// <summary>array of input pads</summary>
+    public _AVBitStreamFilterPad* @input_pads;
+    /// <summary>array of pointers to input links</summary>
+    public _AVBitStreamFilterLink** @inputs;
+    /// <summary>number of input pads</summary>
+    public uint @nb_inputs;
+    /// <summary>array of output pads</summary>
+    public _AVBitStreamFilterPad* @output_pads;
+    /// <summary>array of pointers to output links</summary>
+    public _AVBitStreamFilterLink** @outputs;
+    /// <summary>number of output pads</summary>
+    public uint @nb_outputs;
+    /// <summary>Opaque filter-specific private data. If filter-&gt;priv_class is non-NULL, this is an AVOptions-enabled struct.</summary>
+    public void* @priv_data;
+    /// <summary>filtergraph this filter belongs to</summary>
+    public _AVBitStreamFilterGraph* @graph;
+}
+
+public unsafe partial struct _AVBitStreamFilterGraph
+{
+    public _AVClass* @av_class;
+    public _AVBitStreamFilterContext** @filters;
+    public uint @nb_filters;
+    /// <summary>Sets the maximum number of buffered packets in the filtergraph combined.</summary>
+    public uint @max_buffered_packets;
+}
+
 /// <summary>The bitstream filter state.</summary>
 public unsafe partial struct _AVBSFContext
 {
@@ -97,6 +133,8 @@ public unsafe partial struct _AVBufferSrcParameters
     public int @nb_side_data;
     /// <summary>Video only, the alpha mode.</summary>
     public _AVAlphaMode @alpha_mode;
+    /// <summary>Video only, the chroma sample location.</summary>
+    public _AVChromaLocation @chroma_location;
 }
 
 /// <summary>An AVChannelCustom defines a single channel within a custom order layout</summary>
@@ -316,9 +354,9 @@ public unsafe partial struct _AVCodecContext
     /// <summary>precision of the intra DC coefficient - 8 - encoding: Set by user. - decoding: Set by libavcodec</summary>
     [Obsolete("Use the MPEG-2 encoder's private option \"intra_dc_precision\" instead.")]
     public int @intra_dc_precision;
-    /// <summary>minimum MB Lagrange multiplier - encoding: Set by user. - decoding: unused</summary>
+    /// <summary>minimum MB Lagrange multiplier, 0 for automatic. With MPEG-2 nonlinear quantization, automatic limits follow the picture limits including picture-type factors. Otherwise the default is 2*FF_QP2LAMBDA. - encoding: Set by user. - decoding: unused</summary>
     public int @mb_lmin;
-    /// <summary>maximum MB Lagrange multiplier - encoding: Set by user. - decoding: unused</summary>
+    /// <summary>maximum MB Lagrange multiplier, 0 for automatic. With MPEG-2 nonlinear quantization, automatic limits follow the picture limits including picture-type factors. Otherwise the default is 31*FF_QP2LAMBDA. - encoding: Set by user. - decoding: unused</summary>
     public int @mb_lmax;
     /// <summary>- encoding: Set by user. - decoding: unused</summary>
     public int @bidir_refine;
@@ -350,7 +388,7 @@ public unsafe partial struct _AVCodecContext
     public int @initial_padding;
     /// <summary>Audio only. The amount of padding (in samples) appended by the encoder to the end of the audio. I.e. this number of decoded samples must be discarded by the caller from the end of the stream to get the original audio without any trailing padding.</summary>
     public int @trailing_padding;
-    /// <summary>Number of samples to skip after a discontinuity - decoding: unused - encoding: set by libavcodec</summary>
+    /// <summary>Number of samples to skip after a discontinuity - decoding: may be set by the user, a decoder may raise it to the pre-roll it needs - encoding: set by libavcodec</summary>
     public int @seek_preroll;
     /// <summary>This callback is called at the beginning of each frame to get data buffer(s) for it. There may be one contiguous buffer for all the data or there may be a buffer per each data plane or anything in between. What this means is, you may set however many entries in buf[] you feel necessary. Each buffer must be reference-counted using the AVBuffer API (see description of buf[] below).</summary>
     public _AVCodecContext_get_buffer2_func @get_buffer2;
@@ -490,6 +528,8 @@ public unsafe partial struct _AVCodecContext
     public int @nb_decoded_side_data;
     /// <summary>Indicates how the alpha channel of the video is represented. - encoding: Set by user - decoding: Set by libavcodec</summary>
     public _AVAlphaMode @alpha_mode;
+    /// <summary>Skip prediction (intra prediction and motion compensation) for selected frames. When skip_pred and skip_idct both discard a frame, the decoder may skip all pixel operations for it and output it with valid metadata and undefined pixels. - encoding: unused - decoding: Set by user.</summary>
+    public _AVDiscard @skip_pred;
 }
 
 /// <summary>This struct describes the properties of a single codec described by an AVCodecID.</summary>
@@ -680,12 +720,39 @@ public unsafe partial struct _AVCPBProperties
     public ulong @vbv_delay;
 }
 
+/// <summary>CUDA frame descriptor for pool allocation of AV_PIX_FMT_CUARRAY frames.</summary>
+public unsafe partial struct _AVCUDAArrayFrameDescriptor
+{
+    /// <summary>The CUarray containing the frame data.</summary>
+    public _CUarray_st* @array;
+    /// <summary>The index into AVCUDAFramesContext.cuarray_surfaces, or 0 if not applicable.</summary>
+    public long @index;
+}
+
 /// <summary>This struct is allocated as AVHWDeviceContext.hwctx</summary>
 public unsafe partial struct _AVCUDADeviceContext
 {
     public _CUctx_st* @cuda_ctx;
     public _CUstream_st* @stream;
     public _AVCUDADeviceContextInternal* @internal;
+}
+
+/// <summary>This struct is allocated as AVHWFramesContext.hwctx</summary>
+public unsafe partial struct _AVCUDAFramesContext
+{
+    /// <summary>CUDA_ARRAY3D_DESCRIPTOR CUarrays will be initialized with. Mostly used to provide external Flags.</summary>
+    public _CUDA_ARRAY3D_DESCRIPTOR_st @cuarray_desc;
+    /// <summary>If &gt;0, pre-allocate a fixed pool of surfaces. The surfaces will be available via cuarray_surfaces after init. Size of the pool cannot be changed afterwards.</summary>
+    public int @cuarray_num_surfaces;
+    /// <summary>If cuarray_num_surfaces is &gt;0, this contains the array of pre-allocated surfaces.</summary>
+    public _CUarray_st** @cuarray_surfaces;
+}
+
+/// <summary>CUDA hardware pipeline configuration details.</summary>
+public unsafe partial struct _AVCUDAHWConfig
+{
+    /// <summary>The hardware pixel format to query constraints for. Must be AV_PIX_FMT_CUDA or AV_PIX_FMT_CUARRAY.</summary>
+    public _AVPixelFormat @hw_format;
 }
 
 /// <summary>D3D11 frame descriptor for pool allocation.</summary>
@@ -744,7 +811,7 @@ public unsafe partial struct _AVD3D11VAFramesContext
 {
     /// <summary>The canonical texture used for pool allocation. If this is set to NULL on init, the hwframes implementation will allocate and set an array texture if initial_pool_size &gt; 0.</summary>
     public _ID3D11Texture2D* @texture;
-    /// <summary>D3D11_TEXTURE2D_DESC.BindFlags used for texture creation. The user must at least set D3D11_BIND_DECODER if the frames context is to be used for video decoding. This field is ignored/invalid if a user-allocated texture is provided.</summary>
+    /// <summary>D3D11_TEXTURE2D_DESC.BindFlags used for texture creation. The user must at least set D3D11_BIND_DECODER if the frames context is to be used for video decoding. Please note that flags incompatible with the selected format may be removed during frames initialization. In particular, D3D11_BIND_SHADER_RESOURCE is removed for AV_PIX_FMT_YUV420P / DXGI_FORMAT_420_OPAQUE. This field is ignored/invalid if a user-allocated texture is provided.</summary>
     public uint @BindFlags;
     /// <summary>D3D11_TEXTURE2D_DESC.MiscFlags used for texture creation. This field is ignored/invalid if a user-allocated texture is provided.</summary>
     public uint @MiscFlags;
@@ -888,7 +955,7 @@ public unsafe partial struct _AVDynamicHDRPlus
 {
     /// <summary>Country code by Rec. ITU-T T.35 Annex A. The value shall be 0xB5.</summary>
     public byte @itu_t_t35_country_code;
-    /// <summary>Application version in the application defining document in ST-2094 suite. The value shall be set to 0.</summary>
+    /// <summary>Application version in the application defining document in ST-2094 suite. CTA-861-H sets this to 1 for the HDR10+ payload carried in a Rec. ITU-T T.35 message.</summary>
     public byte @application_version;
     /// <summary>The number of processing windows. The value shall be in the range of 1 to 3, inclusive.</summary>
     public byte @num_windows;
@@ -1023,6 +1090,8 @@ public unsafe partial struct _AVFilterFormatsConfig
     public _AVFilterFormats* @color_ranges;
     /// <summary>AVAlphaMode</summary>
     public _AVFilterFormats* @alpha_modes;
+    /// <summary>AVChromaLocation</summary>
+    public _AVFilterFormats* @chroma_locations;
 }
 
 public unsafe partial struct _AVFilterGraph
@@ -1042,7 +1111,8 @@ public unsafe partial struct _AVFilterGraph
     public _AVFilterGraph_execute_func @execute;
     /// <summary>swr options to use for the auto-inserted aresample filters, Access ONLY through AVOptions</summary>
     public byte* @aresample_swr_opts;
-    /// <summary>Sets the maximum number of buffered frames in the filtergraph combined.</summary>
+    /// <summary>Sets the maximum number of combined buffered frames of each media type in the filtergraph.</summary>
+    [Obsolete("use avfilter_graph_set_max_buffered_frames() instead")]
     public uint @max_buffered_frames;
 }
 
@@ -1106,6 +1176,8 @@ public unsafe partial struct _AVFilterLink
     public int @nb_side_data;
     /// <summary>alpha mode (for videos with an alpha channel)</summary>
     public _AVAlphaMode @alpha_mode;
+    /// <summary>Agreed upon chroma sample location, for video with subsampled chroma.</summary>
+    public _AVChromaLocation @chroma_location;
     /// <summary>Lists of supported formats / etc. supported by the input filter.</summary>
     public _AVFilterFormatsConfig @incfg;
     /// <summary>Lists of supported formats / etc. supported by the output filter.</summary>
@@ -1157,7 +1229,7 @@ public unsafe partial struct _AVFormatContext
     public _AVStream** @streams;
     /// <summary>Number of elements in AVFormatContext.stream_groups.</summary>
     public uint @nb_stream_groups;
-    /// <summary>A list of all stream groups in the file. New groups are created with avformat_stream_group_create(), and filled with avformat_stream_group_add_stream().</summary>
+    /// <summary>A list of all stream groups in the file. New groups are created with avformat_stream_group_create(), and filled with avformat_stream_group_add_stream() and avformat_stream_group_add_stream_group.</summary>
     public _AVStreamGroup** @stream_groups;
     /// <summary>Number of chapters in AVChapter array. When muxing, chapters are normally written in the file header, so nb_chapters should normally be initialized before write_header is called. Some muxers (e.g. mov and mkv) can also write chapters in the trailer. To write chapters in the trailer, nb_chapters must be zero when write_header is called and non-zero when write_trailer is called. - muxing: set by user - demuxing: set by libavformat</summary>
     public uint @nb_chapters;
@@ -1239,6 +1311,7 @@ public unsafe partial struct _AVFormatContext
     /// <summary>Correct single timestamp overflows - encoding: unused - decoding: Set by user</summary>
     public uint @correct_ts_overflow;
     /// <summary>Force seeking to any (also non key) frames. - encoding: unused - decoding: Set by user</summary>
+    [Obsolete("use AVSEEK_FLAG_ANY in seek_flags")]
     public int @seek2any;
     /// <summary>Flush the I/O context after each packet. - encoding: Set by user - decoding: unused</summary>
     public int @flush_packets;
@@ -1282,6 +1355,10 @@ public unsafe partial struct _AVFormatContext
     public long @duration_probesize;
     /// <summary>Name of this format context, only used for logging purposes.</summary>
     public byte* @name;
+    /// <summary>Depth recursion limit,</summary>
+    public int @recursion_limit;
+    /// <summary>Flags added to the flags of every avformat_seek_file(): AVSEEK_FLAG_ANY and AVSEEK_FLAG_PREROLL. - encoding: unused - decoding: Set by user</summary>
+    public int @seek_flags;
 }
 
 /// <summary>This structure describes decoded (raw) audio or video data.</summary>
@@ -2083,11 +2160,21 @@ public unsafe partial struct _AVStreamGroup
     /// <summary>Metadata that applies to the whole group.</summary>
     public _AVDictionary* @metadata;
     /// <summary>Number of elements in AVStreamGroup.streams.</summary>
+    [Obsolete("Use AVStreamGroup.nb_entries.")]
     public uint @nb_streams;
     /// <summary>A list of streams in the group. New entries are created with avformat_stream_group_add_stream().</summary>
+    [Obsolete("Use AVStreamGroup.entries.")]
     public _AVStream** @streams;
     /// <summary>Stream group disposition - a combination of AV_DISPOSITION_* flags. This field currently applies to all defined AVStreamGroupParamsType.</summary>
     public int @disposition;
+    /// <summary>Number of elements in AVStreamGroup.entries.</summary>
+    public uint @nb_entries;
+    /// <summary>A list of streams or child groups in the group. New entries are created with or avformat_stream_group_add_stream() or avformat_stream_group_add_stream_group().</summary>
+    public _AVStreamGroupEntry** @entries;
+    /// <summary>Additional data associated with the group.</summary>
+    public _AVPacketSideData* @coded_side_data;
+    /// <summary>Amount of entries in coded_side_data.</summary>
+    public int @nb_coded_side_data;
 }
 
 /// <summary>Group type-specific parameters</summary>
@@ -2109,7 +2196,22 @@ public unsafe partial struct _AVStreamGroup_params
     public _AVStreamGroupTREF* @tref;
 }
 
-/// <summary>AVStreamGroupLayeredVideo is meant to define the relation between a base layer video stream and a separate enhancement layer stream that together form a single layered video presentation (for example a video stream and a data stream containing LCEVC enhancement layer NALUs, or Dolby Vision Profile 7 dual-layer encoding).</summary>
+public unsafe partial struct _AVStreamGroupEntry
+{
+    public _AVStreamGroupEntryType @type;
+    public _AVStreamGroupEntry_union0 @union0;
+}
+
+[StructLayout(LayoutKind.Explicit)]
+public unsafe partial struct _AVStreamGroupEntry_union0
+{
+    [FieldOffset(0)]
+    public _AVStream* @stream;
+    [FieldOffset(0)]
+    public _AVStreamGroup* @stream_group;
+}
+
+/// <summary>AVStreamGroupLayeredVideo is meant to define the relation between a base layer video stream and a separate enhancement layer stream that together form a single layered video presentation (for example a video stream and a data stream containing LCEVC enhancement layer NALUs, Dolby Vision Profile 7 dual-layer encoding, an Alpha plane being a separate stream, or a base rendition accompanied by an ISO 21496-1 gain map).</summary>
 public unsafe partial struct _AVStreamGroupLayeredVideo
 {
     public _AVClass* @av_class;
@@ -2152,8 +2254,10 @@ public unsafe partial struct _AVStreamGroupTileGrid
     /// <summary>Height of the final image for presentation.</summary>
     public int @height;
     /// <summary>Additional data associated with the grid.</summary>
+    [Obsolete(", use ")]
     public _AVPacketSideData* @coded_side_data;
     /// <summary>Amount of entries in coded_side_data.</summary>
+    [Obsolete(", use ")]
     public int @nb_coded_side_data;
 }
 
@@ -2310,6 +2414,16 @@ public unsafe partial struct _AVVulkanFramesContext
     public _AVVulkanFramesContext_lock_frame_func @lock_frame;
     /// <summary>Similar to lock_frame(), unlocks a frame. Must only be called after locking.</summary>
     public _AVVulkanFramesContext_unlock_frame_func @unlock_frame;
+}
+
+public unsafe partial struct _CUDA_ARRAY3D_DESCRIPTOR_st
+{
+    public ulong @Width;
+    public ulong @Height;
+    public ulong @Depth;
+    public _CUarray_format_enum @Format;
+    public uint @NumChannels;
+    public uint @Flags;
 }
 
 public unsafe partial struct _D3D11_VIDEO_DECODER_CONFIG
@@ -3022,6 +3136,18 @@ public unsafe partial struct _AVAudioFifo
 {
 }
 
+/// <summary>A link between two filters. This contains pointers to the source and destination filters between which this link exists, and the indexes of the pads involved.</summary>
+/// <remarks>This struct is incomplete.</remarks>
+public unsafe partial struct _AVBitStreamFilterLink
+{
+}
+
+/// <summary>A filter pad used for either input or output.</summary>
+/// <remarks>This struct is incomplete.</remarks>
+public unsafe partial struct _AVBitStreamFilterPad
+{
+}
+
 /// <summary>@}</summary>
 /// <remarks>This struct is incomplete.</remarks>
 public unsafe partial struct _AVBPrint
@@ -3111,6 +3237,11 @@ public unsafe partial struct _AVTreeNode
 
 /// <remarks>This struct is incomplete.</remarks>
 public unsafe partial struct _AVVkFrameInternal
+{
+}
+
+/// <remarks>This struct is incomplete.</remarks>
+public unsafe partial struct _CUarray_st
 {
 }
 

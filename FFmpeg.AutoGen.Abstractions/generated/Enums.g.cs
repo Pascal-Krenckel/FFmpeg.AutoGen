@@ -232,6 +232,8 @@ public enum _AVCodecConfig : int
     @AV_CODEC_CONFIG_COLOR_SPACE = 6,
     /// <summary>AVAlphaMode, terminated by AVALPHA_MODE_UNSPECIFIED</summary>
     @AV_CODEC_CONFIG_ALPHA_MODE = 7,
+    /// <summary>AVChromaLocation, terminated by AVCHROMA_LOC_UNSPECIFIED</summary>
+    @AV_CODEC_CONFIG_CHROMA_LOCATION = 8,
 }
 
 /// <summary>Identify the syntax and semantics of the bitstream. The principle is roughly: Two decoders with the same ID can decode the same streams. Two encoders with the same ID can encode compatible streams. There may be slight deviations from the principle due to implementation details.</summary>
@@ -512,6 +514,9 @@ public enum _AVCodecID : int
     @AV_CODEC_ID_PRORES_RAW = 271,
     @AV_CODEC_ID_JPEGXS = 272,
     @AV_CODEC_ID_WEBP_ANIM = 273,
+    @AV_CODEC_ID_ASTC = 274,
+    @AV_CODEC_ID_RW2 = 275,
+    @AV_CODEC_ID_IMM6 = 276,
     /// <summary>A dummy id pointing at the start of audio codecs</summary>
     @AV_CODEC_ID_FIRST_AUDIO = 65536,
     @AV_CODEC_ID_PCM_S16LE = 65536,
@@ -551,6 +556,8 @@ public enum _AVCodecID : int
     @AV_CODEC_ID_PCM_F24LE = 65570,
     @AV_CODEC_ID_PCM_VIDC = 65571,
     @AV_CODEC_ID_PCM_SGA = 65572,
+    @AV_CODEC_ID_PCM_DVDA = 65573,
+    @AV_CODEC_ID_PCM_PAMF = 65574,
     @AV_CODEC_ID_ADPCM_IMA_QT = 69632,
     @AV_CODEC_ID_ADPCM_IMA_WAV = 69633,
     @AV_CODEC_ID_ADPCM_IMA_DK3 = 69634,
@@ -613,6 +620,8 @@ public enum _AVCodecID : int
     @AV_CODEC_ID_ADPCM_PSXC = 69691,
     @AV_CODEC_ID_ADPCM_CIRCUS = 69692,
     @AV_CODEC_ID_ADPCM_IMA_ESCAPE = 69693,
+    @AV_CODEC_ID_ADPCM_RHETOREX = 69694,
+    @AV_CODEC_ID_ADPCM_IMA_CITRIX = 69695,
     @AV_CODEC_ID_AMR_NB = 73728,
     @AV_CODEC_ID_AMR_WB = 73729,
     @AV_CODEC_ID_RA_144 = 77824,
@@ -785,6 +794,7 @@ public enum _AVCodecID : int
     @AV_CODEC_ID_SMPTE_2038 = 98315,
     @AV_CODEC_ID_LCEVC = 98316,
     @AV_CODEC_ID_SMPTE_436M_ANC = 98317,
+    @AV_CODEC_ID_ITUT_T35 = 98318,
     /// <summary>codec_id is not known (like AV_CODEC_ID_NONE) but lavf should attempt to identify it</summary>
     @AV_CODEC_ID_PROBE = 102400,
     /// <summary>_FAKE_ codec to indicate a raw MPEG-2 TS stream (only used by libavformat)</summary>
@@ -1103,6 +1113,10 @@ public enum _AVFrameSideDataType : int
     @AV_FRAME_DATA_IAMF_RECON_GAIN_INFO_PARAM = 35,
     /// <summary>Color information from a RAW camera codecs, needed to correctly process the video data. The payload is an AVRawColorParams struct defined in libavutil/raw_color_params.h.</summary>
     @AV_FRAME_DATA_RAW_COLOR_PARAMS = 36,
+    /// <summary>Metadata relevant to a downmix procedure in the form of a remixig matrix. The data is the AVDownmixMatrix struct defined in libavutil/downmix_info.h.</summary>
+    @AV_FRAME_DATA_DOWNMIX_MATRIX = 37,
+    /// <summary>Parameters describing how to combine this gain map with its base image to form an alternate rendition. The payload is the AVGainMapParams struct defined in libavutil/gain_map.h.</summary>
+    @AV_FRAME_DATA_GAIN_MAP_PARAMS = 38,
 }
 
 /// <summary>Option for overlapping elliptical pixel selectors in an image.</summary>
@@ -1172,6 +1186,7 @@ public enum _AVIODirEntryType : int
     @AVIO_ENTRY_WORKGROUP = 10,
 }
 
+/// <summary>@}</summary>
 public enum _AVMatrixEncoding : int
 {
     @AV_MATRIX_ENCODING_NONE = 0,
@@ -1335,8 +1350,10 @@ public enum _AVPacketSideDataType : int
     @AV_PKT_DATA_DYNAMIC_HDR_SMPTE_2094_APP5 = 41,
     /// <summary>Dolby Vision enhancement-layer HEVC decoder configuration. Parsed from the hvcE box in ISOM-based containers or the corresponding BlockAdditionMapping in Matroska. The data is a raw HEVCDecoderConfigurationRecord as defined in ISO 14496-15.</summary>
     @AV_PKT_DATA_HEVC_CONF = 42,
+    /// <summary>Parameters describing how to combine this gain map with its base image to form an alternate rendition. The payload is the AVGainMapParams struct defined in libavutil/gain_map.h.</summary>
+    @AV_PKT_DATA_GAIN_MAP_PARAMS = 43,
     /// <summary>The number of side data types. This is not part of the public API/ABI in the sense that it may change when new side data types are added. This must stay the last enum value. If its value becomes huge, some code using it needs to be updated as it assumes it to be smaller than other limits.</summary>
-    @AV_PKT_DATA_NB = 43,
+    @AV_PKT_DATA_NB = 44,
 }
 
 /// <summary>@{</summary>
@@ -1915,8 +1932,14 @@ public enum _AVPixelFormat : int
     /// <summary>planar GBR 4:4:4 36bpp, lowest bits zero, little-endian</summary>
     @AV_PIX_FMT_GBRP12MSBLE = 265,
     @AV_PIX_FMT_OHCODEC = 266,
+    /// <summary>CUDA block-linear (opaque). data[0] is a CUarray in block-linear layout, e.g. from NVDEC opaque decode. Use for zero-copy to NVENC (CUDA array input).</summary>
+    @AV_PIX_FMT_CUARRAY = 267,
+    /// <summary>planar XYZ 4:4:4, 36 bpp, (msb) 12X, 12Y, 12Z (lsb), the 2-byte value for each X/Y/Z is stored as little-endian, the 4 lower bits are set to 0</summary>
+    @AV_PIX_FMT_XYZP12LE = 268,
+    /// <summary>planar XYZ 4:4:4, 36 bpp, (msb) 12X, 12Y, 12Z (lsb), the 2-byte value for each X/Y/Z is stored as big-endian, the 4 lower bits are set to 0</summary>
+    @AV_PIX_FMT_XYZP12BE = 269,
     /// <summary>number of pixel formats, DO NOT USE THIS if you want to link with shared libav* because the number of formats might differ between versions</summary>
-    @AV_PIX_FMT_NB = 267,
+    @AV_PIX_FMT_NB = 270,
 }
 
 /// <summary>Rounding methods.</summary>
@@ -1964,8 +1987,10 @@ public enum _AVSampleFormat : int
     @AV_SAMPLE_FMT_S64 = 10,
     /// <summary>signed 64 bits, planar</summary>
     @AV_SAMPLE_FMT_S64P = 11,
+    /// <summary>DSD (Direct Stream Digital) bitstream, interleaved. Each byte carries 8 consecutive one-bit samples, most significant bit first. One sample in the API sense is one such byte, so the sample rate is 1/8th of the DSD bit rate.</summary>
+    @AV_SAMPLE_FMT_DSD = 12,
     /// <summary>Number of sample formats. DO NOT USE if linking dynamically</summary>
-    @AV_SAMPLE_FMT_NB = 12,
+    @AV_SAMPLE_FMT_NB = 13,
 }
 
 public enum _AVSideDataParamChangeFlags : int
@@ -2035,6 +2060,12 @@ public enum _AVStereo3DView : int
     @AV_STEREO3D_VIEW_UNSPEC = 3,
 }
 
+public enum _AVStreamGroupEntryType : int
+{
+    @AV_STREAM_GROUP_ENTRY_STREAM = 0,
+    @AV_STREAM_GROUP_ENTRY_STREAM_GROUP = 1,
+}
+
 public enum _AVStreamGroupParamsType : int
 {
     @AV_STREAM_GROUP_PARAMS_NONE = 0,
@@ -2044,6 +2075,8 @@ public enum _AVStreamGroupParamsType : int
     @AV_STREAM_GROUP_PARAMS_LCEVC = 4,
     @AV_STREAM_GROUP_PARAMS_TREF = 5,
     @AV_STREAM_GROUP_PARAMS_DOLBY_VISION = 6,
+    @AV_STREAM_GROUP_PARAMS_GAIN_MAP = 7,
+    @AV_STREAM_GROUP_PARAMS_ALPHA = 8,
 }
 
 /// <summary>@}</summary>
@@ -2089,6 +2122,76 @@ public enum _AVVkFrameFlags : int
 {
     @AV_VK_FRAME_FLAG_NONE = 1,
     @AV_VK_FRAME_FLAG_DISABLE_MULTIPLANE = 4,
+}
+
+public enum _CUarray_format_enum : int
+{
+    @CU_AD_FORMAT_UNSIGNED_INT8 = 1,
+    @CU_AD_FORMAT_UNSIGNED_INT16 = 2,
+    @CU_AD_FORMAT_UNSIGNED_INT32 = 3,
+    @CU_AD_FORMAT_SIGNED_INT8 = 8,
+    @CU_AD_FORMAT_SIGNED_INT16 = 9,
+    @CU_AD_FORMAT_SIGNED_INT32 = 10,
+    @CU_AD_FORMAT_HALF = 16,
+    @CU_AD_FORMAT_FLOAT = 32,
+    @CU_AD_FORMAT_NV12 = 176,
+    @CU_AD_FORMAT_UNORM_INT8X1 = 192,
+    @CU_AD_FORMAT_UNORM_INT8X2 = 193,
+    @CU_AD_FORMAT_UNORM_INT8X4 = 194,
+    @CU_AD_FORMAT_UNORM_INT16X1 = 195,
+    @CU_AD_FORMAT_UNORM_INT16X2 = 196,
+    @CU_AD_FORMAT_UNORM_INT16X4 = 197,
+    @CU_AD_FORMAT_SNORM_INT8X1 = 198,
+    @CU_AD_FORMAT_SNORM_INT8X2 = 199,
+    @CU_AD_FORMAT_SNORM_INT8X4 = 200,
+    @CU_AD_FORMAT_SNORM_INT16X1 = 201,
+    @CU_AD_FORMAT_SNORM_INT16X2 = 202,
+    @CU_AD_FORMAT_SNORM_INT16X4 = 203,
+    @CU_AD_FORMAT_BC1_UNORM = 145,
+    @CU_AD_FORMAT_BC1_UNORM_SRGB = 146,
+    @CU_AD_FORMAT_BC2_UNORM = 147,
+    @CU_AD_FORMAT_BC2_UNORM_SRGB = 148,
+    @CU_AD_FORMAT_BC3_UNORM = 149,
+    @CU_AD_FORMAT_BC3_UNORM_SRGB = 150,
+    @CU_AD_FORMAT_BC4_UNORM = 151,
+    @CU_AD_FORMAT_BC4_SNORM = 152,
+    @CU_AD_FORMAT_BC5_UNORM = 153,
+    @CU_AD_FORMAT_BC5_SNORM = 154,
+    @CU_AD_FORMAT_BC6H_UF16 = 155,
+    @CU_AD_FORMAT_BC6H_SF16 = 156,
+    @CU_AD_FORMAT_BC7_UNORM = 157,
+    @CU_AD_FORMAT_BC7_UNORM_SRGB = 158,
+    @CU_AD_FORMAT_P010 = 159,
+    @CU_AD_FORMAT_P016 = 161,
+    @CU_AD_FORMAT_NV16 = 162,
+    @CU_AD_FORMAT_P210 = 163,
+    @CU_AD_FORMAT_P216 = 164,
+    @CU_AD_FORMAT_YUY2 = 165,
+    @CU_AD_FORMAT_Y210 = 166,
+    @CU_AD_FORMAT_Y216 = 167,
+    @CU_AD_FORMAT_AYUV = 168,
+    @CU_AD_FORMAT_Y410 = 169,
+    @CU_AD_FORMAT_Y416 = 177,
+    @CU_AD_FORMAT_Y444_PLANAR8 = 178,
+    @CU_AD_FORMAT_Y444_PLANAR10 = 179,
+    @CU_AD_FORMAT_YUV444_8bit_SemiPlanar = 180,
+    @CU_AD_FORMAT_YUV444_16bit_SemiPlanar = 181,
+    @CU_AD_FORMAT_UNORM_INT_101010_2 = 80,
+    @CU_AD_FORMAT_UINT8_PACKED_422 = 81,
+    @CU_AD_FORMAT_UINT8_PACKED_444 = 82,
+    @CU_AD_FORMAT_UINT8_SEMIPLANAR_420 = 83,
+    @CU_AD_FORMAT_UINT16_SEMIPLANAR_420 = 84,
+    @CU_AD_FORMAT_UINT8_SEMIPLANAR_422 = 85,
+    @CU_AD_FORMAT_UINT16_SEMIPLANAR_422 = 86,
+    @CU_AD_FORMAT_UINT8_SEMIPLANAR_444 = 87,
+    @CU_AD_FORMAT_UINT16_SEMIPLANAR_444 = 88,
+    @CU_AD_FORMAT_UINT8_PLANAR_420 = 89,
+    @CU_AD_FORMAT_UINT16_PLANAR_420 = 90,
+    @CU_AD_FORMAT_UINT8_PLANAR_422 = 91,
+    @CU_AD_FORMAT_UINT16_PLANAR_422 = 92,
+    @CU_AD_FORMAT_UINT8_PLANAR_444 = 93,
+    @CU_AD_FORMAT_UINT16_PLANAR_444 = 94,
+    @CU_AD_FORMAT_MAX = 2147483647,
 }
 
 public enum _D3D12_HEAP_FLAGS : int
@@ -4397,6 +4500,24 @@ public enum _VkVideoCodecOperationFlagBitsKHR : int
     @VK_VIDEO_CODEC_OPERATION_ENCODE_AV1_BIT_KHR = 262144,
     @VK_VIDEO_CODEC_OPERATION_DECODE_VP9_BIT_KHR = 8,
     @VK_VIDEO_CODEC_OPERATION_FLAG_BITS_MAX_ENUM_KHR = 2147483647,
+}
+
+/// <summary>@{</summary>
+public enum AvBsfSinkFlag : int
+{
+    /// <summary>Tell av_buffersink_get_buffer_ref() to read video/samples buffer reference, but not remove it from the buffer. This is useful if you need only to read a video/samples buffer, without to fetch it.</summary>
+    @AV_BSF_SINK_FLAG_PEEK = 1,
+    /// <summary>Tell av_bsf_sink_get_packet() not to request a packet from its input. If a packet is already buffered, it is read (and removed from the buffer), but if no packet is present, return AVERROR(EAGAIN).</summary>
+    @AV_BSF_SINK_FLAG_NO_REQUEST = 2,
+}
+
+/// <summary>The source filter is there to connect filter graphs to applications They have a single output, connected to the graph, and no input. Packets must be fed to it using av_bsf_source_add_packet(). @{</summary>
+public enum AvBsfSourceFlag : int
+{
+    /// <summary>Immediately push the packet to the output.</summary>
+    @AV_BSF_SOURCE_FLAG_PUSH = 1,
+    /// <summary>Keep a reference to the packet.</summary>
+    @AV_BSF_SOURCE_FLAG_KEEP_REF = 2,
 }
 
 /// <summary>@{</summary>

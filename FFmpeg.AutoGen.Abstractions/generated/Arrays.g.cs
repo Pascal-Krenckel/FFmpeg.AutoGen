@@ -37,8 +37,8 @@ public unsafe struct _AVRational2 : IFixedArray<_AVRational>
     #pragma warning restore CS9084
     public Span<_AVRational> AsSpan() { fixed(void* ptr = &_0) return new Span<_AVRational>(ptr, 2); }
     public ReadOnlySpan<_AVRational> AsReadOnlySpan() { fixed(void* ptr = &_0) return new ReadOnlySpan<_AVRational>(ptr, 2); }
-    public static implicit operator Span<_AVRational>(_AVRational2 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<_AVRational>(_AVRational2 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<_AVRational>(in _AVRational2 array) => new Span<_AVRational>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 2);
+    public static implicit operator ReadOnlySpan<_AVRational>(in _AVRational2 array) => new ReadOnlySpan<_AVRational>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 2);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 2) throw new ArgumentOutOfRangeException();
@@ -71,8 +71,8 @@ public unsafe struct double2 : IFixedArray<double>
     public ref double GetPinnableReference() => ref _[0];
     public Span<double> AsSpan() { fixed(void* ptr = _) return new Span<double>(ptr, 2); }
     public ReadOnlySpan<double> AsReadOnlySpan() { fixed(void* ptr = _) return new ReadOnlySpan<double>(ptr, 2); }
-    public static implicit operator Span<double>(double2 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<double>(double2 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<double>(in double2 array) => new Span<double>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 2);
+    public static implicit operator ReadOnlySpan<double>(in double2 array) => new ReadOnlySpan<double>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 2);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 2) throw new ArgumentOutOfRangeException();
@@ -105,8 +105,8 @@ public unsafe struct short2 : IFixedArray<short>
     public ref short GetPinnableReference() => ref _[0];
     public Span<short> AsSpan() { fixed(void* ptr = _) return new Span<short>(ptr, 2); }
     public ReadOnlySpan<short> AsReadOnlySpan() { fixed(void* ptr = _) return new ReadOnlySpan<short>(ptr, 2); }
-    public static implicit operator Span<short>(short2 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<short>(short2 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<short>(in short2 array) => new Span<short>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 2);
+    public static implicit operator ReadOnlySpan<short>(in short2 array) => new ReadOnlySpan<short>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 2);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 2) throw new ArgumentOutOfRangeException();
@@ -144,15 +144,15 @@ public unsafe struct void_ptr2 : IFixedPtrArray
     public void UpdateFrom(void*[] array)
     {
         int length = Math.Min(array.Length, Length);
-        for(int i = 0; i < length; i++) this[i] = array[i];
+        fixed(void* ptr = &_0) for(int i = 0; i < length; i++) *((void**)ptr + i) = array[i];
     }
     [EditorBrowsable(EditorBrowsableState.Never)]
     public ref void* GetPinnableReference() => ref _0;
     public Span<IntPtr> AsSpan() { fixed(void* ptr = &_0) return new Span<IntPtr>(ptr, 2); }
     public ReadOnlySpan<IntPtr> AsReadOnlySpan() { fixed(void* ptr = &_0) return new ReadOnlySpan<IntPtr>(ptr, 2); }
     #pragma warning restore CS9084
-    public static implicit operator Span<IntPtr>(void_ptr2 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<IntPtr>(void_ptr2 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<IntPtr>(in void_ptr2 array) => new Span<IntPtr>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 2);
+    public static implicit operator ReadOnlySpan<IntPtr>(in void_ptr2 array) => new ReadOnlySpan<IntPtr>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 2);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 2) throw new ArgumentOutOfRangeException();
@@ -195,8 +195,8 @@ public unsafe struct _AVHDRPlusColorTransformParams3 : IFixedArray<_AVHDRPlusCol
     #pragma warning restore CS9084
     public Span<_AVHDRPlusColorTransformParams> AsSpan() { fixed(void* ptr = &_0) return new Span<_AVHDRPlusColorTransformParams>(ptr, 3); }
     public ReadOnlySpan<_AVHDRPlusColorTransformParams> AsReadOnlySpan() { fixed(void* ptr = &_0) return new ReadOnlySpan<_AVHDRPlusColorTransformParams>(ptr, 3); }
-    public static implicit operator Span<_AVHDRPlusColorTransformParams>(_AVHDRPlusColorTransformParams3 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<_AVHDRPlusColorTransformParams>(_AVHDRPlusColorTransformParams3 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<_AVHDRPlusColorTransformParams>(in _AVHDRPlusColorTransformParams3 array) => new Span<_AVHDRPlusColorTransformParams>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 3);
+    public static implicit operator ReadOnlySpan<_AVHDRPlusColorTransformParams>(in _AVHDRPlusColorTransformParams3 array) => new ReadOnlySpan<_AVHDRPlusColorTransformParams>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 3);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 3) throw new ArgumentOutOfRangeException();
@@ -239,8 +239,8 @@ public unsafe struct _AVRational3 : IFixedArray<_AVRational>
     #pragma warning restore CS9084
     public Span<_AVRational> AsSpan() { fixed(void* ptr = &_0) return new Span<_AVRational>(ptr, 3); }
     public ReadOnlySpan<_AVRational> AsReadOnlySpan() { fixed(void* ptr = &_0) return new ReadOnlySpan<_AVRational>(ptr, 3); }
-    public static implicit operator Span<_AVRational>(_AVRational3 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<_AVRational>(_AVRational3 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<_AVRational>(in _AVRational3 array) => new Span<_AVRational>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 3);
+    public static implicit operator ReadOnlySpan<_AVRational>(in _AVRational3 array) => new ReadOnlySpan<_AVRational>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 3);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 3) throw new ArgumentOutOfRangeException();
@@ -283,8 +283,8 @@ public unsafe struct _AVRational3x2 : IFixedArray<_AVRational2>
     #pragma warning restore CS9084
     public Span<_AVRational2> AsSpan() { fixed(void* ptr = &_0) return new Span<_AVRational2>(ptr, 3); }
     public ReadOnlySpan<_AVRational2> AsReadOnlySpan() { fixed(void* ptr = &_0) return new ReadOnlySpan<_AVRational2>(ptr, 3); }
-    public static implicit operator Span<_AVRational2>(_AVRational3x2 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<_AVRational2>(_AVRational3x2 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<_AVRational2>(in _AVRational3x2 array) => new Span<_AVRational2>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 3);
+    public static implicit operator ReadOnlySpan<_AVRational2>(in _AVRational3x2 array) => new ReadOnlySpan<_AVRational2>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 3);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 3) throw new ArgumentOutOfRangeException();
@@ -327,8 +327,8 @@ public unsafe struct short3x2 : IFixedArray<short2>
     #pragma warning restore CS9084
     public Span<short2> AsSpan() { fixed(void* ptr = &_0) return new Span<short2>(ptr, 3); }
     public ReadOnlySpan<short2> AsReadOnlySpan() { fixed(void* ptr = &_0) return new ReadOnlySpan<short2>(ptr, 3); }
-    public static implicit operator Span<short2>(short3x2 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<short2>(short3x2 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<short2>(in short3x2 array) => new Span<short2>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 3);
+    public static implicit operator ReadOnlySpan<short2>(in short3x2 array) => new ReadOnlySpan<short2>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 3);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 3) throw new ArgumentOutOfRangeException();
@@ -371,8 +371,8 @@ public unsafe struct _AVComponentDescriptor4 : IFixedArray<_AVComponentDescripto
     #pragma warning restore CS9084
     public Span<_AVComponentDescriptor> AsSpan() { fixed(void* ptr = &_0) return new Span<_AVComponentDescriptor>(ptr, 4); }
     public ReadOnlySpan<_AVComponentDescriptor> AsReadOnlySpan() { fixed(void* ptr = &_0) return new ReadOnlySpan<_AVComponentDescriptor>(ptr, 4); }
-    public static implicit operator Span<_AVComponentDescriptor>(_AVComponentDescriptor4 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<_AVComponentDescriptor>(_AVComponentDescriptor4 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<_AVComponentDescriptor>(in _AVComponentDescriptor4 array) => new Span<_AVComponentDescriptor>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 4);
+    public static implicit operator ReadOnlySpan<_AVComponentDescriptor>(in _AVComponentDescriptor4 array) => new ReadOnlySpan<_AVComponentDescriptor>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 4);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 4) throw new ArgumentOutOfRangeException();
@@ -409,7 +409,7 @@ public unsafe struct byte_ptr4 : IFixedPtrArray<byte>
      void IFixedPtrArray.UpdateFrom(void*[] array)
     {
         int length = Math.Min(array.Length, Length);
-        for(int i = 0; i < length; i++) ((IFixedPtrArray)this)[i] = array[i];
+        fixed(void* ptr = &_0) for(int i = 0; i < length; i++) *((void**)ptr + i) = array[i];
     }
     [EditorBrowsable(EditorBrowsableState.Never)]
     ref void* IFixedPtrArray.GetPinnableReference() => throw new InvalidOperationException("This method should not be called with boxed type.");
@@ -442,8 +442,8 @@ public unsafe struct byte_ptr4 : IFixedPtrArray<byte>
     }
     public ref byte* GetPinnableReference() => ref _0;
     #pragma warning restore CS9084
-    public static implicit operator Span<IntPtr>(byte_ptr4 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<IntPtr>(byte_ptr4 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<IntPtr>(in byte_ptr4 array) => new Span<IntPtr>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 4);
+    public static implicit operator ReadOnlySpan<IntPtr>(in byte_ptr4 array) => new ReadOnlySpan<IntPtr>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 4);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 4) throw new ArgumentOutOfRangeException();
@@ -476,8 +476,8 @@ public unsafe struct byte4 : IFixedArray<byte>
     public ref byte GetPinnableReference() => ref _[0];
     public Span<byte> AsSpan() { fixed(void* ptr = _) return new Span<byte>(ptr, 4); }
     public ReadOnlySpan<byte> AsReadOnlySpan() { fixed(void* ptr = _) return new ReadOnlySpan<byte>(ptr, 4); }
-    public static implicit operator Span<byte>(byte4 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<byte>(byte4 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<byte>(in byte4 array) => new Span<byte>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 4);
+    public static implicit operator ReadOnlySpan<byte>(in byte4 array) => new ReadOnlySpan<byte>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 4);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 4) throw new ArgumentOutOfRangeException();
@@ -520,8 +520,8 @@ public unsafe struct byte4x6 : IFixedArray<byte6>
     #pragma warning restore CS9084
     public Span<byte6> AsSpan() { fixed(void* ptr = &_0) return new Span<byte6>(ptr, 4); }
     public ReadOnlySpan<byte6> AsReadOnlySpan() { fixed(void* ptr = &_0) return new ReadOnlySpan<byte6>(ptr, 4); }
-    public static implicit operator Span<byte6>(byte4x6 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<byte6>(byte4x6 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<byte6>(in byte4x6 array) => new Span<byte6>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 4);
+    public static implicit operator ReadOnlySpan<byte6>(in byte4x6 array) => new ReadOnlySpan<byte6>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 4);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 4) throw new ArgumentOutOfRangeException();
@@ -554,8 +554,8 @@ public unsafe struct int4 : IFixedArray<int>
     public ref int GetPinnableReference() => ref _[0];
     public Span<int> AsSpan() { fixed(void* ptr = _) return new Span<int>(ptr, 4); }
     public ReadOnlySpan<int> AsReadOnlySpan() { fixed(void* ptr = _) return new ReadOnlySpan<int>(ptr, 4); }
-    public static implicit operator Span<int>(int4 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<int>(int4 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<int>(in int4 array) => new Span<int>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 4);
+    public static implicit operator ReadOnlySpan<int>(in int4 array) => new ReadOnlySpan<int>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 4);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 4) throw new ArgumentOutOfRangeException();
@@ -588,8 +588,8 @@ public unsafe struct long4 : IFixedArray<long>
     public ref long GetPinnableReference() => ref _[0];
     public Span<long> AsSpan() { fixed(void* ptr = _) return new Span<long>(ptr, 4); }
     public ReadOnlySpan<long> AsReadOnlySpan() { fixed(void* ptr = _) return new ReadOnlySpan<long>(ptr, 4); }
-    public static implicit operator Span<long>(long4 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<long>(long4 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<long>(in long4 array) => new Span<long>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 4);
+    public static implicit operator ReadOnlySpan<long>(in long4 array) => new ReadOnlySpan<long>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 4);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 4) throw new ArgumentOutOfRangeException();
@@ -622,8 +622,8 @@ public unsafe struct uint4 : IFixedArray<uint>
     public ref uint GetPinnableReference() => ref _[0];
     public Span<uint> AsSpan() { fixed(void* ptr = _) return new Span<uint>(ptr, 4); }
     public ReadOnlySpan<uint> AsReadOnlySpan() { fixed(void* ptr = _) return new ReadOnlySpan<uint>(ptr, 4); }
-    public static implicit operator Span<uint>(uint4 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<uint>(uint4 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<uint>(in uint4 array) => new Span<uint>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 4);
+    public static implicit operator ReadOnlySpan<uint>(in uint4 array) => new ReadOnlySpan<uint>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 4);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 4) throw new ArgumentOutOfRangeException();
@@ -656,8 +656,8 @@ public unsafe struct ulong4 : IFixedArray<ulong>
     public ref ulong GetPinnableReference() => ref _[0];
     public Span<ulong> AsSpan() { fixed(void* ptr = _) return new Span<ulong>(ptr, 4); }
     public ReadOnlySpan<ulong> AsReadOnlySpan() { fixed(void* ptr = _) return new ReadOnlySpan<ulong>(ptr, 4); }
-    public static implicit operator Span<ulong>(ulong4 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<ulong>(ulong4 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<ulong>(in ulong4 array) => new Span<ulong>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 4);
+    public static implicit operator ReadOnlySpan<ulong>(in ulong4 array) => new ReadOnlySpan<ulong>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 4);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 4) throw new ArgumentOutOfRangeException();
@@ -690,8 +690,8 @@ public unsafe struct ushort4 : IFixedArray<ushort>
     public ref ushort GetPinnableReference() => ref _[0];
     public Span<ushort> AsSpan() { fixed(void* ptr = _) return new Span<ushort>(ptr, 4); }
     public ReadOnlySpan<ushort> AsReadOnlySpan() { fixed(void* ptr = _) return new ReadOnlySpan<ushort>(ptr, 4); }
-    public static implicit operator Span<ushort>(ushort4 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<ushort>(ushort4 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<ushort>(in ushort4 array) => new Span<ushort>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 4);
+    public static implicit operator ReadOnlySpan<ushort>(in ushort4 array) => new ReadOnlySpan<ushort>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 4);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 4) throw new ArgumentOutOfRangeException();
@@ -734,8 +734,8 @@ public unsafe struct ushort4x32 : IFixedArray<ushort32>
     #pragma warning restore CS9084
     public Span<ushort32> AsSpan() { fixed(void* ptr = &_0) return new Span<ushort32>(ptr, 4); }
     public ReadOnlySpan<ushort32> AsReadOnlySpan() { fixed(void* ptr = &_0) return new ReadOnlySpan<ushort32>(ptr, 4); }
-    public static implicit operator Span<ushort32>(ushort4x32 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<ushort32>(ushort4x32 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<ushort32>(in ushort4x32 array) => new Span<ushort32>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 4);
+    public static implicit operator ReadOnlySpan<ushort32>(in ushort4x32 array) => new ReadOnlySpan<ushort32>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 4);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 4) throw new ArgumentOutOfRangeException();
@@ -778,8 +778,8 @@ public unsafe struct ushort4x6 : IFixedArray<ushort6>
     #pragma warning restore CS9084
     public Span<ushort6> AsSpan() { fixed(void* ptr = &_0) return new Span<ushort6>(ptr, 4); }
     public ReadOnlySpan<ushort6> AsReadOnlySpan() { fixed(void* ptr = &_0) return new ReadOnlySpan<ushort6>(ptr, 4); }
-    public static implicit operator Span<ushort6>(ushort4x6 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<ushort6>(ushort4x6 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<ushort6>(in ushort4x6 array) => new Span<ushort6>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 4);
+    public static implicit operator ReadOnlySpan<ushort6>(in ushort4x6 array) => new ReadOnlySpan<ushort6>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 4);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 4) throw new ArgumentOutOfRangeException();
@@ -812,8 +812,8 @@ public unsafe struct byte6 : IFixedArray<byte>
     public ref byte GetPinnableReference() => ref _[0];
     public Span<byte> AsSpan() { fixed(void* ptr = _) return new Span<byte>(ptr, 6); }
     public ReadOnlySpan<byte> AsReadOnlySpan() { fixed(void* ptr = _) return new ReadOnlySpan<byte>(ptr, 6); }
-    public static implicit operator Span<byte>(byte6 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<byte>(byte6 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<byte>(in byte6 array) => new Span<byte>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 6);
+    public static implicit operator ReadOnlySpan<byte>(in byte6 array) => new ReadOnlySpan<byte>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 6);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 6) throw new ArgumentOutOfRangeException();
@@ -846,8 +846,8 @@ public unsafe struct ushort6 : IFixedArray<ushort>
     public ref ushort GetPinnableReference() => ref _[0];
     public Span<ushort> AsSpan() { fixed(void* ptr = _) return new Span<ushort>(ptr, 6); }
     public ReadOnlySpan<ushort> AsReadOnlySpan() { fixed(void* ptr = _) return new ReadOnlySpan<ushort>(ptr, 6); }
-    public static implicit operator Span<ushort>(ushort6 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<ushort>(ushort6 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<ushort>(in ushort6 array) => new Span<ushort>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 6);
+    public static implicit operator ReadOnlySpan<ushort>(in ushort6 array) => new ReadOnlySpan<ushort>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 6);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 6) throw new ArgumentOutOfRangeException();
@@ -890,8 +890,8 @@ public unsafe struct _AVCodecID7 : IFixedArray<_AVCodecID>
     #pragma warning restore CS9084
     public Span<_AVCodecID> AsSpan() { fixed(void* ptr = &_0) return new Span<_AVCodecID>(ptr, 7); }
     public ReadOnlySpan<_AVCodecID> AsReadOnlySpan() { fixed(void* ptr = &_0) return new ReadOnlySpan<_AVCodecID>(ptr, 7); }
-    public static implicit operator Span<_AVCodecID>(_AVCodecID7 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<_AVCodecID>(_AVCodecID7 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<_AVCodecID>(in _AVCodecID7 array) => new Span<_AVCodecID>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 7);
+    public static implicit operator ReadOnlySpan<_AVCodecID>(in _AVCodecID7 array) => new ReadOnlySpan<_AVCodecID>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 7);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 7) throw new ArgumentOutOfRangeException();
@@ -928,7 +928,7 @@ public unsafe struct __cl_mem_ptr8 : IFixedPtrArray<__cl_mem>
      void IFixedPtrArray.UpdateFrom(void*[] array)
     {
         int length = Math.Min(array.Length, Length);
-        for(int i = 0; i < length; i++) ((IFixedPtrArray)this)[i] = array[i];
+        fixed(void* ptr = &_0) for(int i = 0; i < length; i++) *((void**)ptr + i) = array[i];
     }
     [EditorBrowsable(EditorBrowsableState.Never)]
     ref void* IFixedPtrArray.GetPinnableReference() => throw new InvalidOperationException("This method should not be called with boxed type.");
@@ -961,8 +961,8 @@ public unsafe struct __cl_mem_ptr8 : IFixedPtrArray<__cl_mem>
     }
     public ref __cl_mem* GetPinnableReference() => ref _0;
     #pragma warning restore CS9084
-    public static implicit operator Span<IntPtr>(__cl_mem_ptr8 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<IntPtr>(__cl_mem_ptr8 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<IntPtr>(in __cl_mem_ptr8 array) => new Span<IntPtr>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 8);
+    public static implicit operator ReadOnlySpan<IntPtr>(in __cl_mem_ptr8 array) => new ReadOnlySpan<IntPtr>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 8);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 8) throw new ArgumentOutOfRangeException();
@@ -999,7 +999,7 @@ public unsafe struct _AVBufferRef_ptr8 : IFixedPtrArray<_AVBufferRef>
      void IFixedPtrArray.UpdateFrom(void*[] array)
     {
         int length = Math.Min(array.Length, Length);
-        for(int i = 0; i < length; i++) ((IFixedPtrArray)this)[i] = array[i];
+        fixed(void* ptr = &_0) for(int i = 0; i < length; i++) *((void**)ptr + i) = array[i];
     }
     [EditorBrowsable(EditorBrowsableState.Never)]
     ref void* IFixedPtrArray.GetPinnableReference() => throw new InvalidOperationException("This method should not be called with boxed type.");
@@ -1032,8 +1032,8 @@ public unsafe struct _AVBufferRef_ptr8 : IFixedPtrArray<_AVBufferRef>
     }
     public ref _AVBufferRef* GetPinnableReference() => ref _0;
     #pragma warning restore CS9084
-    public static implicit operator Span<IntPtr>(_AVBufferRef_ptr8 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<IntPtr>(_AVBufferRef_ptr8 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<IntPtr>(in _AVBufferRef_ptr8 array) => new Span<IntPtr>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 8);
+    public static implicit operator ReadOnlySpan<IntPtr>(in _AVBufferRef_ptr8 array) => new ReadOnlySpan<IntPtr>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 8);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 8) throw new ArgumentOutOfRangeException();
@@ -1070,7 +1070,7 @@ public unsafe struct _VkDeviceMemory_T_ptr8 : IFixedPtrArray<_VkDeviceMemory_T>
      void IFixedPtrArray.UpdateFrom(void*[] array)
     {
         int length = Math.Min(array.Length, Length);
-        for(int i = 0; i < length; i++) ((IFixedPtrArray)this)[i] = array[i];
+        fixed(void* ptr = &_0) for(int i = 0; i < length; i++) *((void**)ptr + i) = array[i];
     }
     [EditorBrowsable(EditorBrowsableState.Never)]
     ref void* IFixedPtrArray.GetPinnableReference() => throw new InvalidOperationException("This method should not be called with boxed type.");
@@ -1103,8 +1103,8 @@ public unsafe struct _VkDeviceMemory_T_ptr8 : IFixedPtrArray<_VkDeviceMemory_T>
     }
     public ref _VkDeviceMemory_T* GetPinnableReference() => ref _0;
     #pragma warning restore CS9084
-    public static implicit operator Span<IntPtr>(_VkDeviceMemory_T_ptr8 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<IntPtr>(_VkDeviceMemory_T_ptr8 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<IntPtr>(in _VkDeviceMemory_T_ptr8 array) => new Span<IntPtr>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 8);
+    public static implicit operator ReadOnlySpan<IntPtr>(in _VkDeviceMemory_T_ptr8 array) => new ReadOnlySpan<IntPtr>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 8);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 8) throw new ArgumentOutOfRangeException();
@@ -1147,8 +1147,8 @@ public unsafe struct _VkFormat8 : IFixedArray<_VkFormat>
     #pragma warning restore CS9084
     public Span<_VkFormat> AsSpan() { fixed(void* ptr = &_0) return new Span<_VkFormat>(ptr, 8); }
     public ReadOnlySpan<_VkFormat> AsReadOnlySpan() { fixed(void* ptr = &_0) return new ReadOnlySpan<_VkFormat>(ptr, 8); }
-    public static implicit operator Span<_VkFormat>(_VkFormat8 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<_VkFormat>(_VkFormat8 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<_VkFormat>(in _VkFormat8 array) => new Span<_VkFormat>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 8);
+    public static implicit operator ReadOnlySpan<_VkFormat>(in _VkFormat8 array) => new ReadOnlySpan<_VkFormat>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 8);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 8) throw new ArgumentOutOfRangeException();
@@ -1185,7 +1185,7 @@ public unsafe struct _VkImage_T_ptr8 : IFixedPtrArray<_VkImage_T>
      void IFixedPtrArray.UpdateFrom(void*[] array)
     {
         int length = Math.Min(array.Length, Length);
-        for(int i = 0; i < length; i++) ((IFixedPtrArray)this)[i] = array[i];
+        fixed(void* ptr = &_0) for(int i = 0; i < length; i++) *((void**)ptr + i) = array[i];
     }
     [EditorBrowsable(EditorBrowsableState.Never)]
     ref void* IFixedPtrArray.GetPinnableReference() => throw new InvalidOperationException("This method should not be called with boxed type.");
@@ -1218,8 +1218,8 @@ public unsafe struct _VkImage_T_ptr8 : IFixedPtrArray<_VkImage_T>
     }
     public ref _VkImage_T* GetPinnableReference() => ref _0;
     #pragma warning restore CS9084
-    public static implicit operator Span<IntPtr>(_VkImage_T_ptr8 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<IntPtr>(_VkImage_T_ptr8 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<IntPtr>(in _VkImage_T_ptr8 array) => new Span<IntPtr>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 8);
+    public static implicit operator ReadOnlySpan<IntPtr>(in _VkImage_T_ptr8 array) => new ReadOnlySpan<IntPtr>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 8);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 8) throw new ArgumentOutOfRangeException();
@@ -1262,8 +1262,8 @@ public unsafe struct _VkImageLayout8 : IFixedArray<_VkImageLayout>
     #pragma warning restore CS9084
     public Span<_VkImageLayout> AsSpan() { fixed(void* ptr = &_0) return new Span<_VkImageLayout>(ptr, 8); }
     public ReadOnlySpan<_VkImageLayout> AsReadOnlySpan() { fixed(void* ptr = &_0) return new ReadOnlySpan<_VkImageLayout>(ptr, 8); }
-    public static implicit operator Span<_VkImageLayout>(_VkImageLayout8 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<_VkImageLayout>(_VkImageLayout8 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<_VkImageLayout>(in _VkImageLayout8 array) => new Span<_VkImageLayout>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 8);
+    public static implicit operator ReadOnlySpan<_VkImageLayout>(in _VkImageLayout8 array) => new ReadOnlySpan<_VkImageLayout>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 8);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 8) throw new ArgumentOutOfRangeException();
@@ -1300,7 +1300,7 @@ public unsafe struct _VkSemaphore_T_ptr8 : IFixedPtrArray<_VkSemaphore_T>
      void IFixedPtrArray.UpdateFrom(void*[] array)
     {
         int length = Math.Min(array.Length, Length);
-        for(int i = 0; i < length; i++) ((IFixedPtrArray)this)[i] = array[i];
+        fixed(void* ptr = &_0) for(int i = 0; i < length; i++) *((void**)ptr + i) = array[i];
     }
     [EditorBrowsable(EditorBrowsableState.Never)]
     ref void* IFixedPtrArray.GetPinnableReference() => throw new InvalidOperationException("This method should not be called with boxed type.");
@@ -1333,8 +1333,8 @@ public unsafe struct _VkSemaphore_T_ptr8 : IFixedPtrArray<_VkSemaphore_T>
     }
     public ref _VkSemaphore_T* GetPinnableReference() => ref _0;
     #pragma warning restore CS9084
-    public static implicit operator Span<IntPtr>(_VkSemaphore_T_ptr8 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<IntPtr>(_VkSemaphore_T_ptr8 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<IntPtr>(in _VkSemaphore_T_ptr8 array) => new Span<IntPtr>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 8);
+    public static implicit operator ReadOnlySpan<IntPtr>(in _VkSemaphore_T_ptr8 array) => new ReadOnlySpan<IntPtr>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 8);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 8) throw new ArgumentOutOfRangeException();
@@ -1371,7 +1371,7 @@ public unsafe struct byte_ptr8 : IFixedPtrArray<byte>
      void IFixedPtrArray.UpdateFrom(void*[] array)
     {
         int length = Math.Min(array.Length, Length);
-        for(int i = 0; i < length; i++) ((IFixedPtrArray)this)[i] = array[i];
+        fixed(void* ptr = &_0) for(int i = 0; i < length; i++) *((void**)ptr + i) = array[i];
     }
     [EditorBrowsable(EditorBrowsableState.Never)]
     ref void* IFixedPtrArray.GetPinnableReference() => throw new InvalidOperationException("This method should not be called with boxed type.");
@@ -1404,8 +1404,8 @@ public unsafe struct byte_ptr8 : IFixedPtrArray<byte>
     }
     public ref byte* GetPinnableReference() => ref _0;
     #pragma warning restore CS9084
-    public static implicit operator Span<IntPtr>(byte_ptr8 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<IntPtr>(byte_ptr8 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<IntPtr>(in byte_ptr8 array) => new Span<IntPtr>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 8);
+    public static implicit operator ReadOnlySpan<IntPtr>(in byte_ptr8 array) => new ReadOnlySpan<IntPtr>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 8);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 8) throw new ArgumentOutOfRangeException();
@@ -1438,8 +1438,8 @@ public unsafe struct byte8 : IFixedArray<byte>
     public ref byte GetPinnableReference() => ref _[0];
     public Span<byte> AsSpan() { fixed(void* ptr = _) return new Span<byte>(ptr, 8); }
     public ReadOnlySpan<byte> AsReadOnlySpan() { fixed(void* ptr = _) return new ReadOnlySpan<byte>(ptr, 8); }
-    public static implicit operator Span<byte>(byte8 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<byte>(byte8 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<byte>(in byte8 array) => new Span<byte>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 8);
+    public static implicit operator ReadOnlySpan<byte>(in byte8 array) => new ReadOnlySpan<byte>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 8);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 8) throw new ArgumentOutOfRangeException();
@@ -1472,8 +1472,8 @@ public unsafe struct int8 : IFixedArray<int>
     public ref int GetPinnableReference() => ref _[0];
     public Span<int> AsSpan() { fixed(void* ptr = _) return new Span<int>(ptr, 8); }
     public ReadOnlySpan<int> AsReadOnlySpan() { fixed(void* ptr = _) return new ReadOnlySpan<int>(ptr, 8); }
-    public static implicit operator Span<int>(int8 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<int>(int8 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<int>(in int8 array) => new Span<int>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 8);
+    public static implicit operator ReadOnlySpan<int>(in int8 array) => new ReadOnlySpan<int>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 8);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 8) throw new ArgumentOutOfRangeException();
@@ -1506,8 +1506,8 @@ public unsafe struct long8 : IFixedArray<long>
     public ref long GetPinnableReference() => ref _[0];
     public Span<long> AsSpan() { fixed(void* ptr = _) return new Span<long>(ptr, 8); }
     public ReadOnlySpan<long> AsReadOnlySpan() { fixed(void* ptr = _) return new ReadOnlySpan<long>(ptr, 8); }
-    public static implicit operator Span<long>(long8 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<long>(long8 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<long>(in long8 array) => new Span<long>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 8);
+    public static implicit operator ReadOnlySpan<long>(in long8 array) => new ReadOnlySpan<long>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 8);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 8) throw new ArgumentOutOfRangeException();
@@ -1540,8 +1540,8 @@ public unsafe struct uint8 : IFixedArray<uint>
     public ref uint GetPinnableReference() => ref _[0];
     public Span<uint> AsSpan() { fixed(void* ptr = _) return new Span<uint>(ptr, 8); }
     public ReadOnlySpan<uint> AsReadOnlySpan() { fixed(void* ptr = _) return new ReadOnlySpan<uint>(ptr, 8); }
-    public static implicit operator Span<uint>(uint8 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<uint>(uint8 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<uint>(in uint8 array) => new Span<uint>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 8);
+    public static implicit operator ReadOnlySpan<uint>(in uint8 array) => new ReadOnlySpan<uint>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 8);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 8) throw new ArgumentOutOfRangeException();
@@ -1574,8 +1574,8 @@ public unsafe struct ulong8 : IFixedArray<ulong>
     public ref ulong GetPinnableReference() => ref _[0];
     public Span<ulong> AsSpan() { fixed(void* ptr = _) return new Span<ulong>(ptr, 8); }
     public ReadOnlySpan<ulong> AsReadOnlySpan() { fixed(void* ptr = _) return new ReadOnlySpan<ulong>(ptr, 8); }
-    public static implicit operator Span<ulong>(ulong8 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<ulong>(ulong8 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<ulong>(in ulong8 array) => new Span<ulong>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 8);
+    public static implicit operator ReadOnlySpan<ulong>(in ulong8 array) => new ReadOnlySpan<ulong>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 8);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 8) throw new ArgumentOutOfRangeException();
@@ -1608,8 +1608,8 @@ public unsafe struct ushort8 : IFixedArray<ushort>
     public ref ushort GetPinnableReference() => ref _[0];
     public Span<ushort> AsSpan() { fixed(void* ptr = _) return new Span<ushort>(ptr, 8); }
     public ReadOnlySpan<ushort> AsReadOnlySpan() { fixed(void* ptr = _) return new ReadOnlySpan<ushort>(ptr, 8); }
-    public static implicit operator Span<ushort>(ushort8 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<ushort>(ushort8 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<ushort>(in ushort8 array) => new Span<ushort>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 8);
+    public static implicit operator ReadOnlySpan<ushort>(in ushort8 array) => new ReadOnlySpan<ushort>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 8);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 8) throw new ArgumentOutOfRangeException();
@@ -1647,15 +1647,15 @@ public unsafe struct void_ptr8 : IFixedPtrArray
     public void UpdateFrom(void*[] array)
     {
         int length = Math.Min(array.Length, Length);
-        for(int i = 0; i < length; i++) this[i] = array[i];
+        fixed(void* ptr = &_0) for(int i = 0; i < length; i++) *((void**)ptr + i) = array[i];
     }
     [EditorBrowsable(EditorBrowsableState.Never)]
     public ref void* GetPinnableReference() => ref _0;
     public Span<IntPtr> AsSpan() { fixed(void* ptr = &_0) return new Span<IntPtr>(ptr, 8); }
     public ReadOnlySpan<IntPtr> AsReadOnlySpan() { fixed(void* ptr = &_0) return new ReadOnlySpan<IntPtr>(ptr, 8); }
     #pragma warning restore CS9084
-    public static implicit operator Span<IntPtr>(void_ptr8 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<IntPtr>(void_ptr8 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<IntPtr>(in void_ptr8 array) => new Span<IntPtr>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 8);
+    public static implicit operator ReadOnlySpan<IntPtr>(in void_ptr8 array) => new ReadOnlySpan<IntPtr>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 8);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 8) throw new ArgumentOutOfRangeException();
@@ -1688,8 +1688,8 @@ public unsafe struct int9 : IFixedArray<int>
     public ref int GetPinnableReference() => ref _[0];
     public Span<int> AsSpan() { fixed(void* ptr = _) return new Span<int>(ptr, 9); }
     public ReadOnlySpan<int> AsReadOnlySpan() { fixed(void* ptr = _) return new ReadOnlySpan<int>(ptr, 9); }
-    public static implicit operator Span<int>(int9 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<int>(int9 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<int>(in int9 array) => new Span<int>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 9);
+    public static implicit operator ReadOnlySpan<int>(in int9 array) => new ReadOnlySpan<int>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 9);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 9) throw new ArgumentOutOfRangeException();
@@ -1732,8 +1732,8 @@ public unsafe struct _AVHDRPlusPercentile15 : IFixedArray<_AVHDRPlusPercentile>
     #pragma warning restore CS9084
     public Span<_AVHDRPlusPercentile> AsSpan() { fixed(void* ptr = &_0) return new Span<_AVHDRPlusPercentile>(ptr, 15); }
     public ReadOnlySpan<_AVHDRPlusPercentile> AsReadOnlySpan() { fixed(void* ptr = &_0) return new ReadOnlySpan<_AVHDRPlusPercentile>(ptr, 15); }
-    public static implicit operator Span<_AVHDRPlusPercentile>(_AVHDRPlusPercentile15 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<_AVHDRPlusPercentile>(_AVHDRPlusPercentile15 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<_AVHDRPlusPercentile>(in _AVHDRPlusPercentile15 array) => new Span<_AVHDRPlusPercentile>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 15);
+    public static implicit operator ReadOnlySpan<_AVHDRPlusPercentile>(in _AVHDRPlusPercentile15 array) => new ReadOnlySpan<_AVHDRPlusPercentile>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 15);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 15) throw new ArgumentOutOfRangeException();
@@ -1776,8 +1776,8 @@ public unsafe struct _AVRational15 : IFixedArray<_AVRational>
     #pragma warning restore CS9084
     public Span<_AVRational> AsSpan() { fixed(void* ptr = &_0) return new Span<_AVRational>(ptr, 15); }
     public ReadOnlySpan<_AVRational> AsReadOnlySpan() { fixed(void* ptr = &_0) return new ReadOnlySpan<_AVRational>(ptr, 15); }
-    public static implicit operator Span<_AVRational>(_AVRational15 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<_AVRational>(_AVRational15 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<_AVRational>(in _AVRational15 array) => new Span<_AVRational>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 15);
+    public static implicit operator ReadOnlySpan<_AVRational>(in _AVRational15 array) => new ReadOnlySpan<_AVRational>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 15);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 15) throw new ArgumentOutOfRangeException();
@@ -1810,8 +1810,8 @@ public unsafe struct byte16 : IFixedArray<byte>
     public ref byte GetPinnableReference() => ref _[0];
     public Span<byte> AsSpan() { fixed(void* ptr = _) return new Span<byte>(ptr, 16); }
     public ReadOnlySpan<byte> AsReadOnlySpan() { fixed(void* ptr = _) return new ReadOnlySpan<byte>(ptr, 16); }
-    public static implicit operator Span<byte>(byte16 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<byte>(byte16 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<byte>(in byte16 array) => new Span<byte>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 16);
+    public static implicit operator ReadOnlySpan<byte>(in byte16 array) => new ReadOnlySpan<byte>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 16);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 16) throw new ArgumentOutOfRangeException();
@@ -1854,8 +1854,8 @@ public unsafe struct _AVRational25 : IFixedArray<_AVRational>
     #pragma warning restore CS9084
     public Span<_AVRational> AsSpan() { fixed(void* ptr = &_0) return new Span<_AVRational>(ptr, 25); }
     public ReadOnlySpan<_AVRational> AsReadOnlySpan() { fixed(void* ptr = &_0) return new ReadOnlySpan<_AVRational>(ptr, 25); }
-    public static implicit operator Span<_AVRational>(_AVRational25 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<_AVRational>(_AVRational25 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<_AVRational>(in _AVRational25 array) => new Span<_AVRational>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 25);
+    public static implicit operator ReadOnlySpan<_AVRational>(in _AVRational25 array) => new ReadOnlySpan<_AVRational>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 25);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 25) throw new ArgumentOutOfRangeException();
@@ -1898,8 +1898,8 @@ public unsafe struct _AVRational25x25 : IFixedArray<_AVRational25>
     #pragma warning restore CS9084
     public Span<_AVRational25> AsSpan() { fixed(void* ptr = &_0) return new Span<_AVRational25>(ptr, 25); }
     public ReadOnlySpan<_AVRational25> AsReadOnlySpan() { fixed(void* ptr = &_0) return new ReadOnlySpan<_AVRational25>(ptr, 25); }
-    public static implicit operator Span<_AVRational25>(_AVRational25x25 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<_AVRational25>(_AVRational25x25 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<_AVRational25>(in _AVRational25x25 array) => new Span<_AVRational25>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 25);
+    public static implicit operator ReadOnlySpan<_AVRational25>(in _AVRational25x25 array) => new ReadOnlySpan<_AVRational25>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 25);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 25) throw new ArgumentOutOfRangeException();
@@ -1932,8 +1932,8 @@ public unsafe struct ushort32 : IFixedArray<ushort>
     public ref ushort GetPinnableReference() => ref _[0];
     public Span<ushort> AsSpan() { fixed(void* ptr = _) return new Span<ushort>(ptr, 32); }
     public ReadOnlySpan<ushort> AsReadOnlySpan() { fixed(void* ptr = _) return new ReadOnlySpan<ushort>(ptr, 32); }
-    public static implicit operator Span<ushort>(ushort32 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<ushort>(ushort32 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<ushort>(in ushort32 array) => new Span<ushort>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 32);
+    public static implicit operator ReadOnlySpan<ushort>(in ushort32 array) => new ReadOnlySpan<ushort>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 32);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 32) throw new ArgumentOutOfRangeException();
@@ -1976,8 +1976,8 @@ public unsafe struct _AVVulkanDeviceQueueFamily64 : IFixedArray<_AVVulkanDeviceQ
     #pragma warning restore CS9084
     public Span<_AVVulkanDeviceQueueFamily> AsSpan() { fixed(void* ptr = &_0) return new Span<_AVVulkanDeviceQueueFamily>(ptr, 64); }
     public ReadOnlySpan<_AVVulkanDeviceQueueFamily> AsReadOnlySpan() { fixed(void* ptr = &_0) return new ReadOnlySpan<_AVVulkanDeviceQueueFamily>(ptr, 64); }
-    public static implicit operator Span<_AVVulkanDeviceQueueFamily>(_AVVulkanDeviceQueueFamily64 array) => array.AsSpan();
-    public static implicit operator ReadOnlySpan<_AVVulkanDeviceQueueFamily>(_AVVulkanDeviceQueueFamily64 array) => array.AsReadOnlySpan();
+    public static implicit operator Span<_AVVulkanDeviceQueueFamily>(in _AVVulkanDeviceQueueFamily64 array) => new Span<_AVVulkanDeviceQueueFamily>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 64);
+    public static implicit operator ReadOnlySpan<_AVVulkanDeviceQueueFamily>(in _AVVulkanDeviceQueueFamily64 array) => new ReadOnlySpan<_AVVulkanDeviceQueueFamily>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), 64);
     private static void CheckIndex(int index)
     {
         if ((uint)index >= 64) throw new ArgumentOutOfRangeException();

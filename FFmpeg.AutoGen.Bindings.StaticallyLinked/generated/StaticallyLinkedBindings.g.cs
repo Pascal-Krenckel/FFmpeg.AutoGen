@@ -160,15 +160,125 @@ public static unsafe partial class StaticallyLinkedBindings
     [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
     public static extern int av_bsf_get_null_filter(_AVBSFContext** @bsf);
     
+    /// <summary>Allocate a filter graph.</summary>
+    [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
+    public static extern _AVBitStreamFilterGraph* av_bsf_graph_alloc();
+    
+    /// <summary>Create a new filter instance in a filter graph.</summary>
+    /// <param name="filt_ctx">A pointer into which the pointer to the newly-allocated context will be written on success. May be NULL. Note that it is also retrievable directly through AVBitStreamFilterGraph.filters or with</param>
+    /// <param name="filter">the filter to create an instance of</param>
+    /// <param name="name">Name to give to the new instance (will be copied to AVBitStreamFilterContext.name). This may be used by the caller to identify different filters, libavcodec itself assigns no semantics to this parameter. May be NULL.</param>
+    /// <param name="graph">graph in which the new filter will be used</param>
+    [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
+    public static extern int av_bsf_graph_alloc_filter(_AVBitStreamFilterContext** @filt_ctx, _AVBitStreamFilter* @filter,     
+    #if NETSTANDARD2_1_OR_GREATER || NET
+    [MarshalAs(UnmanagedType.LPUTF8Str)]
+    #else
+    [MarshalAs(UnmanagedType.CustomMarshaler, MarshalTypeRef = typeof(UTF8Marshaler))]
+    #endif
+    string @name, _AVBitStreamFilterGraph* @graph);
+    
+    /// <summary>Create a new filter instance in a filter graph.</summary>
+    /// <param name="filt_ctx">A pointer into which the pointer to the newly-allocated context will be written on success. May be NULL. Note that it is also retrievable directly through AVBitStreamFilterGraph.filters or with</param>
+    /// <param name="filter">the filter to create an instance of</param>
+    /// <param name="name">Name to give to the new instance (will be copied to AVBitStreamFilterContext.name). This may be used by the caller to identify different filters, libavcodec itself assigns no semantics to this parameter. May be NULL.</param>
+    /// <param name="graph">graph in which the new filter will be used</param>
+    [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
+    public static extern int av_bsf_graph_alloc_filter(_AVBitStreamFilterContext** @filt_ctx, _AVBitStreamFilter* @filter, byte* @name, _AVBitStreamFilterGraph* @graph);
+    
+    /// <summary>Check validity and configure all the links and formats in the graph.</summary>
+    /// <param name="graphctx">the filter graph</param>
+    /// <param name="log_ctx">context used for logging</param>
+    [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
+    public static extern int av_bsf_graph_config(_AVBitStreamFilterGraph* @graphctx, void* @log_ctx);
+    
+    /// <summary>A convenience wrapper that allocates and initializes a filter in a single step. The filter instance is created from the filter filt and inited with the parameter args.</summary>
+    /// <param name="filt_ctx">A pointer into which the pointer to the newly-allocated context will be written on success. May be NULL. Note that it is also retrievable directly through AVBitStreamFilterGraph.filters or with</param>
+    /// <param name="name">the instance name to give to the created filter instance</param>
+    /// <param name="graph_ctx">the filter graph</param>
+    [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
+    public static extern int av_bsf_graph_create_filter(_AVBitStreamFilterContext** @filt_ctx, _AVBitStreamFilter* @filt,     
+    #if NETSTANDARD2_1_OR_GREATER || NET
+    [MarshalAs(UnmanagedType.LPUTF8Str)]
+    #else
+    [MarshalAs(UnmanagedType.CustomMarshaler, MarshalTypeRef = typeof(UTF8Marshaler))]
+    #endif
+    string @name, _AVDictionary** @options, _AVBitStreamFilterGraph* @graph_ctx);
+    
+    /// <summary>A convenience wrapper that allocates and initializes a filter in a single step. The filter instance is created from the filter filt and inited with the parameter args.</summary>
+    /// <param name="filt_ctx">A pointer into which the pointer to the newly-allocated context will be written on success. May be NULL. Note that it is also retrievable directly through AVBitStreamFilterGraph.filters or with</param>
+    /// <param name="name">the instance name to give to the created filter instance</param>
+    /// <param name="graph_ctx">the filter graph</param>
+    [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
+    public static extern int av_bsf_graph_create_filter(_AVBitStreamFilterContext** @filt_ctx, _AVBitStreamFilter* @filt, byte* @name, _AVDictionary** @options, _AVBitStreamFilterGraph* @graph_ctx);
+    
+    /// <summary>Free a graph, destroy its links, and set *graph to NULL. If *graph is NULL, do nothing.</summary>
+    [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
+    public static extern void av_bsf_graph_free(_AVBitStreamFilterGraph** @graph);
+    
+    /// <summary>Get a filter instance identified by instance name from graph.</summary>
+    /// <param name="graph">filter graph to search through.</param>
+    /// <param name="name">filter instance name (should be unique in the graph).</param>
+    [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
+    public static extern _AVBitStreamFilterContext* av_bsf_graph_get_filter(_AVBitStreamFilterGraph* @graph,     
+    #if NETSTANDARD2_1_OR_GREATER || NET
+    [MarshalAs(UnmanagedType.LPUTF8Str)]
+    #else
+    [MarshalAs(UnmanagedType.CustomMarshaler, MarshalTypeRef = typeof(UTF8Marshaler))]
+    #endif
+    string @name);
+    
+    /// <summary>Get a filter instance identified by instance name from graph.</summary>
+    /// <param name="graph">filter graph to search through.</param>
+    /// <param name="name">filter instance name (should be unique in the graph).</param>
+    [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
+    public static extern _AVBitStreamFilterContext* av_bsf_graph_get_filter(_AVBitStreamFilterGraph* @graph, byte* @name);
+    
+    /// <summary>Get the index of the source filter in the filtergraph that reported needing input more urgently.</summary>
+    [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
+    public static extern int av_bsf_graph_source_needs_input(_AVBitStreamFilterGraph* @graph);
+    
     /// <summary>Prepare the filter for use, after all the parameters and options have been set.</summary>
     /// <param name="ctx">a AVBSFContext previously allocated with av_bsf_alloc()</param>
     [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
     public static extern int av_bsf_init(_AVBSFContext* @ctx);
     
+    /// <summary>Initialize a filter with the supplied dictionary of options.</summary>
+    /// <param name="ctx">uninitialized filter context to initialize</param>
+    /// <param name="options">An AVDictionary filled with options for this filter. On return this parameter will be destroyed and replaced with a dict containing options that were not found. This dictionary must be freed by the caller. May be NULL, then this function is equivalent to av_bsf_init_str() with the second parameter set to NULL.</param>
+    [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
+    public static extern int av_bsf_init_dict(_AVBitStreamFilterContext* @ctx, _AVDictionary** @options);
+    
+    /// <summary>Initialize a filter with the supplied parameters.</summary>
+    /// <param name="ctx">uninitialized filter context to initialize</param>
+    /// <param name="args">Options to initialize the filter with. This must be a &apos;:&apos;-separated list of options in the &apos;key=value&apos; form. May be NULL if the options have been set directly using the AVOptions API or there are no options that need to be set.</param>
+    [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
+    public static extern int av_bsf_init_str(_AVBitStreamFilterContext* @ctx,     
+    #if NETSTANDARD2_1_OR_GREATER || NET
+    [MarshalAs(UnmanagedType.LPUTF8Str)]
+    #else
+    [MarshalAs(UnmanagedType.CustomMarshaler, MarshalTypeRef = typeof(UTF8Marshaler))]
+    #endif
+    string @args);
+    
+    /// <summary>Initialize a filter with the supplied parameters.</summary>
+    /// <param name="ctx">uninitialized filter context to initialize</param>
+    /// <param name="args">Options to initialize the filter with. This must be a &apos;:&apos;-separated list of options in the &apos;key=value&apos; form. May be NULL if the options have been set directly using the AVOptions API or there are no options that need to be set.</param>
+    [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
+    public static extern int av_bsf_init_str(_AVBitStreamFilterContext* @ctx, byte* @args);
+    
     /// <summary>Iterate over all registered bitstream filters.</summary>
     /// <param name="opaque">a pointer where libavcodec will store the iteration state. Must point to NULL to start the iteration.</param>
     [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
     public static extern _AVBitStreamFilter* av_bsf_iterate(void** @opaque);
+    
+    /// <summary>Link two filters together.</summary>
+    /// <param name="src">the source filter</param>
+    /// <param name="srcpad">index of the output pad on the source filter</param>
+    /// <param name="dst">the destination filter</param>
+    /// <param name="dstpad">index of the input pad on the destination filter</param>
+    [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
+    public static extern int av_bsf_link(_AVBitStreamFilterContext* @src, uint @srcpad, _AVBitStreamFilterContext* @dst, uint @dstpad);
     
     /// <summary>Allocate empty list of bitstream filters. The list must be later freed by av_bsf_list_free() or finalized by av_bsf_list_finalize().</summary>
     [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
@@ -229,6 +339,19 @@ public static unsafe partial class StaticallyLinkedBindings
     [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
     public static extern int av_bsf_list_parse_str(byte* @str, _AVBSFContext** @bsf);
     
+    /// <summary>Get the codec ids supported by an AVBitStreamFilterPad.</summary>
+    /// <param name="pads">an array of AVBitStreamFilterPads</param>
+    /// <param name="pad_idx">index of the pad in the array; it is the caller&apos;s responsibility to ensure the index is valid</param>
+    [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
+    public static extern _AVCodecID* av_bsf_pad_get_codec_ids(_AVBitStreamFilterPad* @pads, int @pad_idx);
+    
+    /// <summary>Get the name of an AVBitStreamFilterPad.</summary>
+    /// <param name="pads">an array of AVBitStreamFilterPads</param>
+    /// <param name="pad_idx">index of the pad in the array; it is the caller&apos;s responsibility to ensure the index is valid</param>
+    [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
+    [return: MarshalAs(UnmanagedType.CustomMarshaler, MarshalTypeRef = typeof(ConstCharPtrMarshaler))]
+    public static extern string av_bsf_pad_get_name(_AVBitStreamFilterPad* @pads, int @pad_idx);
+    
     /// <summary>Retrieve a filtered packet.</summary>
     /// <param name="ctx">an initialized AVBSFContext</param>
     /// <param name="pkt">this struct will be filled with the contents of the filtered packet. It is owned by the caller and must be freed using av_packet_unref() when it is no longer needed. This parameter should be &quot;clean&quot; (i.e. freshly allocated with av_packet_alloc() or unreffed with av_packet_unref()) when this function is called. If this function returns successfully, the contents of pkt will be completely overwritten by the returned data. On failure, pkt is not touched.</param>
@@ -240,6 +363,36 @@ public static unsafe partial class StaticallyLinkedBindings
     /// <param name="pkt">the packet to filter. The bitstream filter will take ownership of the packet and reset the contents of pkt. pkt is not touched if an error occurs. If pkt is empty (i.e. NULL, or pkt-&gt;data is NULL and pkt-&gt;side_data_elems zero), it signals the end of the stream (i.e. no more non-empty packets will be sent; sending more empty packets does nothing) and will cause the filter to output any packets it may have buffered internally.</param>
     [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
     public static extern int av_bsf_send_packet(_AVBSFContext* @ctx, _AVPacket* @pkt);
+    
+    /// <summary>Get a packet with filtered data from sink and put it in packet.</summary>
+    /// <param name="ctx">pointer to a sink filter context.</param>
+    /// <param name="flags">a combination of AV_BSF_SINK_FLAG_* flags</param>
+    [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
+    public static extern int av_bsf_sink_get_packet(_AVBitStreamFilterContext* @ctx, _AVPacket* @pkt, int @flags);
+    
+    [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
+    public static extern _AVCodecParameters* av_bsf_sink_get_parameters(_AVBitStreamFilterContext* @ctx);
+    
+    [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
+    public static extern _AVRational av_bsf_sink_get_time_base(_AVBitStreamFilterContext* @ctx);
+    
+    /// <summary>Add a packet to the buffer source.</summary>
+    /// <param name="flags">a combination of AV_BSF_SOURCE_FLAG_*</param>
+    [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
+    public static extern int av_bsf_source_add_packet(_AVBitStreamFilterContext* @ctx, _AVPacket* @pkt, int @flags);
+    
+    /// <summary>Close the source after EOF.</summary>
+    [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
+    public static extern int av_bsf_source_close(_AVBitStreamFilterContext* @ctx, long @pts, uint @flags);
+    
+    /// <summary>Returns 0 or a negative AVERROR code. Currently, this will only ever return AVERROR(EOF), to indicate that the buffer source has been closed, either as a result of av_bsf_source_close(), or because the downstream filter is no longer accepting new data.</summary>
+    [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
+    public static extern int av_bsf_source_get_status(_AVBitStreamFilterContext* @ctx);
+    
+    /// <summary>Initialize the source filter with the provided parameters. This function may be called multiple times, the later calls override the previous ones. Some of the parameters may also be set through AVOptions, then whatever method is used last takes precedence.</summary>
+    /// <param name="ctx">an instance of the source filter</param>
+    [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
+    public static extern int av_bsf_source_parameters_set(_AVBitStreamFilterContext* @ctx, _AVCodecParameters* @par);
     
     /// <summary>Allocate an AVBuffer of the given size using av_malloc().</summary>
     [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
@@ -335,6 +488,9 @@ public static unsafe partial class StaticallyLinkedBindings
     
     [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
     public static extern int av_buffersink_get_channels(_AVFilterContext* @ctx);
+    
+    [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
+    public static extern _AVChromaLocation av_buffersink_get_chroma_location(_AVFilterContext* @ctx);
     
     [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
     public static extern _AVColorRange av_buffersink_get_color_range(_AVFilterContext* @ctx);
@@ -1130,11 +1286,24 @@ public static unsafe partial class StaticallyLinkedBindings
     [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
     public static extern int av_file_map(byte* @filename, byte** @bufptr, ulong* @size, int @log_offset, void* @log_ctx);
     
+    /// <summary>Map the beginning of an open file into memory for shared read and write access.</summary>
+    /// <param name="fd">file descriptor of a file opened for reading and writing</param>
+    /// <param name="size">number of bytes to map, must not be zero</param>
+    /// <param name="bufptr">pointee is set to the mapped memory</param>
+    [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
+    public static extern int av_file_map_shared(int @fd, ulong @size, void** @bufptr);
+    
     /// <summary>Unmap or free the buffer bufptr created by av_file_map().</summary>
     /// <param name="bufptr">the buffer previously created with av_file_map()</param>
     /// <param name="size">size in bytes of bufptr, must be the same as returned by av_file_map()</param>
     [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
     public static extern void av_file_unmap(byte* @bufptr, ulong @size);
+    
+    /// <summary>Unmap the memory mapped by av_file_map_shared().</summary>
+    /// <param name="bufptr">the memory previously mapped by av_file_map_shared()</param>
+    /// <param name="size">size in bytes of the mapping, must be the same as passed to av_file_map_shared()</param>
+    [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
+    public static extern void av_file_unmap_shared(void* @bufptr, ulong @size);
     
     /// <summary>Check whether filename actually is a numbered sequence generator.</summary>
     /// <param name="filename">possible numbered sequence string</param>
@@ -1784,6 +1953,12 @@ public static unsafe partial class StaticallyLinkedBindings
     [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
     public static extern int av_hwframe_get_buffer(_AVBufferRef* @hwframe_ctx, _AVFrame* @frame, int @flags);
     
+    /// <summary>Allocate the buffers of a software frame that data is transferred to or from frames of the given AVHWFramesContext.</summary>
+    /// <param name="hwframe_ctx">a reference to an AVHWFramesContext</param>
+    /// <param name="frame">a video frame with format, width and height set and no data buffers</param>
+    [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
+    public static extern int av_hwframe_get_transfer_buffer(_AVBufferRef* @hwframe_ctx, _AVFrame* @frame);
+    
     /// <summary>Map a hardware frame.</summary>
     /// <param name="dst">Destination frame, to contain the mapping.</param>
     /// <param name="src">Source frame, to be mapped.</param>
@@ -1979,7 +2154,7 @@ public static unsafe partial class StaticallyLinkedBindings
     
     /// <summary>Write a packet to an output media file ensuring correct interleaving.</summary>
     /// <param name="s">media file handle</param>
-    /// <param name="pkt">The packet containing the data to be written. If the packet is reference-counted, this function will take ownership of this reference and unreference it later when it sees fit. If the packet is not reference-counted, libavformat will make a copy. The returned packet will be blank (as if returned from av_packet_alloc()), even on error. This parameter can be NULL (at any time, not just at the end), to flush the interleaving queues. Packet&apos;s &quot;stream_index&quot; field must be set to the index of the corresponding stream in &quot;s-&gt;streams&quot;. The timestamps ( &quot;pts&quot;, &quot;dts&quot;) must be set to correct values in the stream&apos;s timebase (unless the output format is flagged with the AVFMT_NOTIMESTAMPS flag, then they can be set to AV_NOPTS_VALUE). The dts for subsequent packets in one stream must be strictly increasing (unless the output format is flagged with the AVFMT_TS_NONSTRICT, then they merely have to be nondecreasing). &quot;duration&quot; should also be set if known.</param>
+    /// <param name="pkt">The packet containing the data to be written. If the packet is reference-counted, this function will take ownership of this reference and unreference it later when it sees fit. If the packet is not reference-counted, libavformat will make a copy. The returned packet will be blank (as if returned from av_packet_alloc()), even on error. This parameter can be NULL (at any time, not just at the end), to flush the interleaving queues. Packet&apos;s &quot;stream_index&quot; field must be set to the index of the corresponding stream in &quot;s-&gt;streams&quot;. The packet data must be followed by AV_INPUT_BUFFER_PADDING_SIZE bytes, as for decoder input; packets from libavcodec and from demuxers are. The timestamps ( &quot;pts&quot;, &quot;dts&quot;) must be set to correct values in the stream&apos;s timebase (unless the output format is flagged with the AVFMT_NOTIMESTAMPS flag, then they can be set to AV_NOPTS_VALUE). The dts for subsequent packets in one stream must be strictly increasing (unless the output format is flagged with the AVFMT_TS_NONSTRICT, then they merely have to be nondecreasing). &quot;duration&quot; should also be set if known.</param>
     [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
     public static extern int av_interleaved_write_frame(_AVFormatContext* @s, _AVPacket* @pkt);
     
@@ -2703,7 +2878,7 @@ public static unsafe partial class StaticallyLinkedBindings
     public static extern int av_opt_serialize(void* @obj, int @opt_flags, int @flags, byte** @buffer, byte @key_val_sep, byte @pairs_sep);
     
     /// <summary>@{ Those functions set the field of obj with the given name to value.</summary>
-    /// <param name="obj">A struct whose first element is a pointer to an AVClass.</param>
+    /// <param name="obj">A struct whose first element is a pointer to an AVClass. Alternatively a double pointer to an AVClass, if AV_OPT_SEARCH_FAKE_OBJ search flag is set.</param>
     /// <param name="name">the name of the field to set</param>
     /// <param name="val">The value to set. In case of av_opt_set() if the field is not of a string type, then the given string is parsed. SI postfixes and some named scalars are supported. If the field is of a numeric type, it has to be a numeric or named scalar. Behavior with more than one scalar and +- infix operators is undefined. If the field is of a flags type, it has to be a sequence of numeric scalars or named flags separated by &apos;+&apos; or &apos;-&apos;. Prefixing a flag with &apos;+&apos; causes it to be set without affecting the other flags; similarly, &apos;-&apos; unsets a flag. If the field is of a dictionary type, it has to be a &apos;:&apos; separated list of key=value parameters. Values containing &apos;:&apos; special characters must be escaped.</param>
     /// <param name="search_flags">flags passed to av_opt_find2. I.e. if AV_OPT_SEARCH_CHILDREN is passed here, then the option may be set on a child of obj.</param>
@@ -2723,7 +2898,7 @@ public static unsafe partial class StaticallyLinkedBindings
     string @val, int @search_flags);
     
     /// <summary>@{ Those functions set the field of obj with the given name to value.</summary>
-    /// <param name="obj">A struct whose first element is a pointer to an AVClass.</param>
+    /// <param name="obj">A struct whose first element is a pointer to an AVClass. Alternatively a double pointer to an AVClass, if AV_OPT_SEARCH_FAKE_OBJ search flag is set.</param>
     /// <param name="name">the name of the field to set</param>
     /// <param name="val">The value to set. In case of av_opt_set() if the field is not of a string type, then the given string is parsed. SI postfixes and some named scalars are supported. If the field is of a numeric type, it has to be a numeric or named scalar. Behavior with more than one scalar and +- infix operators is undefined. If the field is of a flags type, it has to be a sequence of numeric scalars or named flags separated by &apos;+&apos; or &apos;-&apos;. Prefixing a flag with &apos;+&apos; causes it to be set without affecting the other flags; similarly, &apos;-&apos; unsets a flag. If the field is of a dictionary type, it has to be a &apos;:&apos; separated list of key=value parameters. Values containing &apos;:&apos; special characters must be escaped.</param>
     /// <param name="search_flags">flags passed to av_opt_find2. I.e. if AV_OPT_SEARCH_CHILDREN is passed here, then the option may be set on a child of obj.</param>
@@ -3137,7 +3312,7 @@ public static unsafe partial class StaticallyLinkedBindings
     /// <param name="poutbuf">set to pointer to parsed buffer or NULL if not yet finished.</param>
     /// <param name="poutbuf_size">set to size of parsed buffer or zero if not yet finished.</param>
     /// <param name="buf">input buffer.</param>
-    /// <param name="buf_size">buffer size in bytes without the padding. I.e. the full buffer size is assumed to be buf_size + AV_INPUT_BUFFER_PADDING_SIZE. To signal EOF, this should be 0 (so that the last frame can be output).</param>
+    /// <param name="buf_size">buffer size in bytes without the padding. I.e. the full buffer size is assumed to be buf_size + AV_INPUT_BUFFER_PADDING_SIZE. To signal EOF, this should be 0 (so that the last frame can be output). After EOF has been signaled, only further calls with buf_size 0 are allowed; to parse new data, close the parser and allocate a new one.</param>
     /// <param name="pts">input presentation timestamp.</param>
     /// <param name="dts">input decoding timestamp.</param>
     /// <param name="pos">input byte position in stream.</param>
@@ -3828,7 +4003,7 @@ public static unsafe partial class StaticallyLinkedBindings
     
     /// <summary>Write a packet to an output media file.</summary>
     /// <param name="s">media file handle</param>
-    /// <param name="pkt">The packet containing the data to be written. Note that unlike av_interleaved_write_frame(), this function does not take ownership of the packet passed to it (though some muxers may make an internal reference to the input packet). This parameter can be NULL (at any time, not just at the end), in order to immediately flush data buffered within the muxer, for muxers that buffer up data internally before writing it to the output. Packet&apos;s &quot;stream_index&quot; field must be set to the index of the corresponding stream in &quot;s-&gt;streams&quot;. The timestamps ( &quot;pts&quot;, &quot;dts&quot;) must be set to correct values in the stream&apos;s timebase (unless the output format is flagged with the AVFMT_NOTIMESTAMPS flag, then they can be set to AV_NOPTS_VALUE). The dts for subsequent packets passed to this function must be strictly increasing when compared in their respective timebases (unless the output format is flagged with the AVFMT_TS_NONSTRICT, then they merely have to be nondecreasing). &quot;duration&quot;) should also be set if known.</param>
+    /// <param name="pkt">The packet containing the data to be written. Note that unlike av_interleaved_write_frame(), this function does not take ownership of the packet passed to it (though some muxers may make an internal reference to the input packet). This parameter can be NULL (at any time, not just at the end), in order to immediately flush data buffered within the muxer, for muxers that buffer up data internally before writing it to the output. Packet&apos;s &quot;stream_index&quot; field must be set to the index of the corresponding stream in &quot;s-&gt;streams&quot;. The packet data must be followed by AV_INPUT_BUFFER_PADDING_SIZE bytes, as for decoder input; packets from libavcodec and from demuxers are. The timestamps ( &quot;pts&quot;, &quot;dts&quot;) must be set to correct values in the stream&apos;s timebase (unless the output format is flagged with the AVFMT_NOTIMESTAMPS flag, then they can be set to AV_NOPTS_VALUE). The dts for subsequent packets passed to this function must be strictly increasing when compared in their respective timebases (unless the output format is flagged with the AVFMT_TS_NONSTRICT, then they merely have to be nondecreasing). &quot;duration&quot;) should also be set if known.</param>
     [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
     public static extern int av_write_frame(_AVFormatContext* @s, _AVPacket* @pkt);
     
@@ -3931,6 +4106,12 @@ public static unsafe partial class StaticallyLinkedBindings
     /// <param name="prev">previous descriptor. NULL to get the first descriptor.</param>
     [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
     public static extern _AVCodecDescriptor* avcodec_descriptor_next(_AVCodecDescriptor* @prev);
+    
+    /// <summary>Try to reconfigure the encoder with the provided dictionary. May only be used if a codec with AV_CODEC_CAP_ENCODER_RECONF has been opened.</summary>
+    /// <param name="avctx">The context to reconfigure.</param>
+    /// <param name="options">A dictionary filled with AVCodecContext and codec-private options, which are set on top of the options already set in avctx. Can&apos;t be NULL.</param>
+    [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
+    public static extern int avcodec_encode_reconfigure(_AVCodecContext* @avctx, _AVDictionary** @options);
     
     /// <summary>@{</summary>
     [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
@@ -4542,6 +4723,13 @@ public static unsafe partial class StaticallyLinkedBindings
     [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
     public static extern void avfilter_graph_set_auto_convert(_AVFilterGraph* @graph, uint @flags);
     
+    /// <summary>Set the maximum number of combined buffered frames of a given media type in the filtergraph. When set, this overrides the value inherited from AVFilterGraph.max_buffered_frames for that media type.</summary>
+    /// <param name="graph">the filter graph</param>
+    /// <param name="type">the media type to set the limit for</param>
+    /// <param name="frames">the maximum number of buffered frames, or zero to disable</param>
+    [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
+    public static extern int avfilter_graph_set_max_buffered_frames(_AVFilterGraph* @graph, _AVMediaType @type, uint @frames);
+    
     /// <summary>Initialize a filter with the supplied dictionary of options.</summary>
     /// <param name="ctx">uninitialized filter context to initialize</param>
     /// <param name="options">An AVDictionary filled with options for this filter. On return this parameter will be destroyed and replaced with a dict containing options that were not found. This dictionary must be freed by the caller. May be NULL, then this function is equivalent to avfilter_init_str() with the second parameter set to NULL.</param>
@@ -4684,7 +4872,7 @@ public static unsafe partial class StaticallyLinkedBindings
     [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
     public static extern int avformat_find_stream_info(_AVFormatContext* @ic, _AVDictionary** @options);
     
-    /// <summary>Discard all internally buffered data. This can be useful when dealing with discontinuities in the byte stream. Generally works only with formats that can resync. This includes headerless formats like MPEG-TS/TS but should also work with NUT, Ogg and in a limited way AVI for example.</summary>
+    /// <summary>Discard all internally buffered data. This can be useful when dealing with discontinuities in the byte stream. Generally works only with formats that can resync. This includes headerless formats like MPEG-TS/TS but should also work with NUT, Ogg and in a limited way AVI for example. Ogg and NUT keep their demuxer-private read state if the position of s-&gt;pb has not changed since the last read, including after a seek to that same position; generic packet queues and stream parser state are still flushed. After a discontinuity, NUT may skip metadata updates before it reaches the next syncpoint.</summary>
     /// <param name="s">media file handle</param>
     [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
     public static extern int avformat_flush(_AVFormatContext* @s);
@@ -4833,6 +5021,12 @@ public static unsafe partial class StaticallyLinkedBindings
     [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
     public static extern int avformat_stream_group_add_stream(_AVStreamGroup* @stg, _AVStream* @st);
     
+    /// <summary>Add an already allocated stream group to another stream group.</summary>
+    /// <param name="stg">stream group belonging to a media file.</param>
+    /// <param name="group">stream group in the media file to add to the group.</param>
+    [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
+    public static extern int avformat_stream_group_add_stream_group(_AVStreamGroup* @stg, _AVStreamGroup* @group);
+    
     /// <summary>Add a new empty stream group to a media file.</summary>
     /// <param name="s">media file handle</param>
     [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
@@ -4884,7 +5078,7 @@ public static unsafe partial class StaticallyLinkedBindings
     [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
     public static extern int avio_check(byte* @url, int @flags);
     
-    /// <summary>Close the resource accessed by the AVIOContext s and free it. This function can only be used if s was opened by avio_open().</summary>
+    /// <summary>Close the resource accessed by the AVIOContext s and free it. This function can only be used if s was opened by avio_open() or avio_open2().</summary>
     [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
     public static extern int avio_close(_AVIOContext* @s);
     
@@ -4899,7 +5093,7 @@ public static unsafe partial class StaticallyLinkedBindings
     [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
     public static extern int avio_close_dyn_buf(_AVIOContext* @s, byte** @pbuffer);
     
-    /// <summary>Close the resource accessed by the AVIOContext *s, free it and set the pointer pointing to it to NULL. This function can only be used if s was opened by avio_open().</summary>
+    /// <summary>Close the resource accessed by the AVIOContext *s, free it and set the pointer pointing to it to NULL. This function can only be used if s was opened by avio_open() or avio_open2().</summary>
     [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
     public static extern int avio_closep(_AVIOContext** @s);
     
@@ -5005,6 +5199,28 @@ public static unsafe partial class StaticallyLinkedBindings
     /// <param name="options">A dictionary filled with protocol-private options. On return this parameter will be destroyed and replaced with a dictionary containing options that were not found. May be NULL.</param>
     [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
     public static extern int avio_open_dir(_AVIODirContext** @s, byte* @url, _AVDictionary** @options);
+    
+    /// <summary>Open directory for reading, with an interrupt callback for the protocol.</summary>
+    /// <param name="s">directory read context. Pointer to a NULL pointer must be passed.</param>
+    /// <param name="url">directory to be listed.</param>
+    /// <param name="int_cb">an interrupt callback to be used at the protocols level, may be NULL.</param>
+    /// <param name="options">A dictionary filled with protocol-private options. On return this parameter will be destroyed and replaced with a dictionary containing options that were not found. May be NULL.</param>
+    [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
+    public static extern int avio_open_dir2(_AVIODirContext** @s,     
+    #if NETSTANDARD2_1_OR_GREATER || NET
+    [MarshalAs(UnmanagedType.LPUTF8Str)]
+    #else
+    [MarshalAs(UnmanagedType.CustomMarshaler, MarshalTypeRef = typeof(UTF8Marshaler))]
+    #endif
+    string @url, _AVIOInterruptCB* @int_cb, _AVDictionary** @options);
+    
+    /// <summary>Open directory for reading, with an interrupt callback for the protocol.</summary>
+    /// <param name="s">directory read context. Pointer to a NULL pointer must be passed.</param>
+    /// <param name="url">directory to be listed.</param>
+    /// <param name="int_cb">an interrupt callback to be used at the protocols level, may be NULL.</param>
+    /// <param name="options">A dictionary filled with protocol-private options. On return this parameter will be destroyed and replaced with a dictionary containing options that were not found. May be NULL.</param>
+    [DllImport("__Internal", CallingConvention = CallingConvention.Cdecl)]
+    public static extern int avio_open_dir2(_AVIODirContext** @s, byte* @url, _AVIOInterruptCB* @int_cb, _AVDictionary** @options);
     
     /// <summary>Open a write only memory stream.</summary>
     /// <param name="s">new IO context</param>
@@ -5643,8 +5859,22 @@ public static unsafe partial class StaticallyLinkedBindings
         vectors.av_bsf_get_by_name = av_bsf_get_by_name;
         vectors.av_bsf_get_class = av_bsf_get_class;
         vectors.av_bsf_get_null_filter = av_bsf_get_null_filter;
+        vectors.av_bsf_graph_alloc = av_bsf_graph_alloc;
+        vectors.av_bsf_graph_alloc_filter = av_bsf_graph_alloc_filter;
+        vectors.av_bsf_graph_alloc_filter = av_bsf_graph_alloc_filter;
+        vectors.av_bsf_graph_config = av_bsf_graph_config;
+        vectors.av_bsf_graph_create_filter = av_bsf_graph_create_filter;
+        vectors.av_bsf_graph_create_filter = av_bsf_graph_create_filter;
+        vectors.av_bsf_graph_free = av_bsf_graph_free;
+        vectors.av_bsf_graph_get_filter = av_bsf_graph_get_filter;
+        vectors.av_bsf_graph_get_filter = av_bsf_graph_get_filter;
+        vectors.av_bsf_graph_source_needs_input = av_bsf_graph_source_needs_input;
         vectors.av_bsf_init = av_bsf_init;
+        vectors.av_bsf_init_dict = av_bsf_init_dict;
+        vectors.av_bsf_init_str = av_bsf_init_str;
+        vectors.av_bsf_init_str = av_bsf_init_str;
         vectors.av_bsf_iterate = av_bsf_iterate;
+        vectors.av_bsf_link = av_bsf_link;
         vectors.av_bsf_list_alloc = av_bsf_list_alloc;
         vectors.av_bsf_list_append = av_bsf_list_append;
         vectors.av_bsf_list_append2 = av_bsf_list_append2;
@@ -5653,8 +5883,17 @@ public static unsafe partial class StaticallyLinkedBindings
         vectors.av_bsf_list_free = av_bsf_list_free;
         vectors.av_bsf_list_parse_str = av_bsf_list_parse_str;
         vectors.av_bsf_list_parse_str = av_bsf_list_parse_str;
+        vectors.av_bsf_pad_get_codec_ids = av_bsf_pad_get_codec_ids;
+        vectors.av_bsf_pad_get_name = av_bsf_pad_get_name;
         vectors.av_bsf_receive_packet = av_bsf_receive_packet;
         vectors.av_bsf_send_packet = av_bsf_send_packet;
+        vectors.av_bsf_sink_get_packet = av_bsf_sink_get_packet;
+        vectors.av_bsf_sink_get_parameters = av_bsf_sink_get_parameters;
+        vectors.av_bsf_sink_get_time_base = av_bsf_sink_get_time_base;
+        vectors.av_bsf_source_add_packet = av_bsf_source_add_packet;
+        vectors.av_bsf_source_close = av_bsf_source_close;
+        vectors.av_bsf_source_get_status = av_bsf_source_get_status;
+        vectors.av_bsf_source_parameters_set = av_bsf_source_parameters_set;
         vectors.av_buffer_alloc = av_buffer_alloc;
         vectors.av_buffer_allocz = av_buffer_allocz;
         vectors.av_buffer_create = av_buffer_create;
@@ -5675,6 +5914,7 @@ public static unsafe partial class StaticallyLinkedBindings
         vectors.av_buffersink_get_alpha_mode = av_buffersink_get_alpha_mode;
         vectors.av_buffersink_get_ch_layout = av_buffersink_get_ch_layout;
         vectors.av_buffersink_get_channels = av_buffersink_get_channels;
+        vectors.av_buffersink_get_chroma_location = av_buffersink_get_chroma_location;
         vectors.av_buffersink_get_color_range = av_buffersink_get_color_range;
         vectors.av_buffersink_get_colorspace = av_buffersink_get_colorspace;
         vectors.av_buffersink_get_format = av_buffersink_get_format;
@@ -5804,7 +6044,9 @@ public static unsafe partial class StaticallyLinkedBindings
         vectors.av_fast_realloc = av_fast_realloc;
         vectors.av_file_map = av_file_map;
         vectors.av_file_map = av_file_map;
+        vectors.av_file_map_shared = av_file_map_shared;
         vectors.av_file_unmap = av_file_unmap;
+        vectors.av_file_unmap_shared = av_file_unmap_shared;
         vectors.av_filename_number_test = av_filename_number_test;
         vectors.av_filename_number_test = av_filename_number_test;
         vectors.av_filter_iterate = av_filter_iterate;
@@ -5908,6 +6150,7 @@ public static unsafe partial class StaticallyLinkedBindings
         vectors.av_hwframe_ctx_create_derived = av_hwframe_ctx_create_derived;
         vectors.av_hwframe_ctx_init = av_hwframe_ctx_init;
         vectors.av_hwframe_get_buffer = av_hwframe_get_buffer;
+        vectors.av_hwframe_get_transfer_buffer = av_hwframe_get_transfer_buffer;
         vectors.av_hwframe_map = av_hwframe_map;
         vectors.av_hwframe_transfer_data = av_hwframe_transfer_data;
         vectors.av_hwframe_transfer_get_formats = av_hwframe_transfer_get_formats;
@@ -6211,6 +6454,7 @@ public static unsafe partial class StaticallyLinkedBindings
         vectors.avcodec_descriptor_get_by_name = avcodec_descriptor_get_by_name;
         vectors.avcodec_descriptor_get_by_name = avcodec_descriptor_get_by_name;
         vectors.avcodec_descriptor_next = avcodec_descriptor_next;
+        vectors.avcodec_encode_reconfigure = avcodec_encode_reconfigure;
         vectors.avcodec_encode_subtitle = avcodec_encode_subtitle;
         vectors.avcodec_fill_audio_frame = avcodec_fill_audio_frame;
         vectors.avcodec_find_best_pix_fmt_of_list = avcodec_find_best_pix_fmt_of_list;
@@ -6295,6 +6539,7 @@ public static unsafe partial class StaticallyLinkedBindings
         vectors.avfilter_graph_send_command = avfilter_graph_send_command;
         vectors.avfilter_graph_send_command = avfilter_graph_send_command;
         vectors.avfilter_graph_set_auto_convert = avfilter_graph_set_auto_convert;
+        vectors.avfilter_graph_set_max_buffered_frames = avfilter_graph_set_max_buffered_frames;
         vectors.avfilter_init_dict = avfilter_init_dict;
         vectors.avfilter_init_str = avfilter_init_str;
         vectors.avfilter_init_str = avfilter_init_str;
@@ -6340,6 +6585,7 @@ public static unsafe partial class StaticallyLinkedBindings
         vectors.avformat_seek_file = avformat_seek_file;
         vectors.avformat_send_command = avformat_send_command;
         vectors.avformat_stream_group_add_stream = avformat_stream_group_add_stream;
+        vectors.avformat_stream_group_add_stream_group = avformat_stream_group_add_stream_group;
         vectors.avformat_stream_group_create = avformat_stream_group_create;
         vectors.avformat_stream_group_name = avformat_stream_group_name;
         vectors.avformat_version = avformat_version;
@@ -6368,6 +6614,8 @@ public static unsafe partial class StaticallyLinkedBindings
         vectors.avio_open = avio_open;
         vectors.avio_open_dir = avio_open_dir;
         vectors.avio_open_dir = avio_open_dir;
+        vectors.avio_open_dir2 = avio_open_dir2;
+        vectors.avio_open_dir2 = avio_open_dir2;
         vectors.avio_open_dyn_buf = avio_open_dyn_buf;
         vectors.avio_open2 = avio_open2;
         vectors.avio_open2 = avio_open2;

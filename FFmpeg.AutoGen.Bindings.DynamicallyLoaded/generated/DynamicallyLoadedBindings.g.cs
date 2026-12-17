@@ -169,16 +169,100 @@ public static unsafe partial class DynamicallyLoadedBindings
             return vectors.av_bsf_get_null_filter(@bsf);
         };
         
+        vectors.av_bsf_graph_alloc = () =>
+        {
+            vectors.av_bsf_graph_alloc = FunctionResolver.GetFunctionDelegate<vectors.av_bsf_graph_alloc_delegate>("avcodec", "av_bsf_graph_alloc", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
+            return vectors.av_bsf_graph_alloc();
+        };
+        
+        vectors.av_bsf_graph_alloc_filter = (_AVBitStreamFilterContext** @filt_ctx, _AVBitStreamFilter* @filter, string @name, _AVBitStreamFilterGraph* @graph) =>
+        {
+            vectors.av_bsf_graph_alloc_filter = FunctionResolver.GetFunctionDelegate<vectors.av_bsf_graph_alloc_filter_delegate>("avcodec", "av_bsf_graph_alloc_filter", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
+            return vectors.av_bsf_graph_alloc_filter(@filt_ctx, @filter, @name, @graph);
+        };
+        
+        vectors.av_bsf_graph_alloc_filter_str = (_AVBitStreamFilterContext** @filt_ctx, _AVBitStreamFilter* @filter, byte* @name, _AVBitStreamFilterGraph* @graph) =>
+        {
+            vectors.av_bsf_graph_alloc_filter_str = FunctionResolver.GetFunctionDelegate<vectors.av_bsf_graph_alloc_filter_str_delegate>("avcodec", "av_bsf_graph_alloc_filter", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
+            return vectors.av_bsf_graph_alloc_filter_str(@filt_ctx, @filter, @name, @graph);
+        };
+        
+        vectors.av_bsf_graph_config = (_AVBitStreamFilterGraph* @graphctx, void* @log_ctx) =>
+        {
+            vectors.av_bsf_graph_config = FunctionResolver.GetFunctionDelegate<vectors.av_bsf_graph_config_delegate>("avcodec", "av_bsf_graph_config", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
+            return vectors.av_bsf_graph_config(@graphctx, @log_ctx);
+        };
+        
+        vectors.av_bsf_graph_create_filter = (_AVBitStreamFilterContext** @filt_ctx, _AVBitStreamFilter* @filt, string @name, _AVDictionary** @options, _AVBitStreamFilterGraph* @graph_ctx) =>
+        {
+            vectors.av_bsf_graph_create_filter = FunctionResolver.GetFunctionDelegate<vectors.av_bsf_graph_create_filter_delegate>("avcodec", "av_bsf_graph_create_filter", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
+            return vectors.av_bsf_graph_create_filter(@filt_ctx, @filt, @name, @options, @graph_ctx);
+        };
+        
+        vectors.av_bsf_graph_create_filter_str = (_AVBitStreamFilterContext** @filt_ctx, _AVBitStreamFilter* @filt, byte* @name, _AVDictionary** @options, _AVBitStreamFilterGraph* @graph_ctx) =>
+        {
+            vectors.av_bsf_graph_create_filter_str = FunctionResolver.GetFunctionDelegate<vectors.av_bsf_graph_create_filter_str_delegate>("avcodec", "av_bsf_graph_create_filter", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
+            return vectors.av_bsf_graph_create_filter_str(@filt_ctx, @filt, @name, @options, @graph_ctx);
+        };
+        
+        vectors.av_bsf_graph_free = (_AVBitStreamFilterGraph** @graph) =>
+        {
+            vectors.av_bsf_graph_free = FunctionResolver.GetFunctionDelegate<vectors.av_bsf_graph_free_delegate>("avcodec", "av_bsf_graph_free", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
+            vectors.av_bsf_graph_free(@graph);
+        };
+        
+        vectors.av_bsf_graph_get_filter = (_AVBitStreamFilterGraph* @graph, string @name) =>
+        {
+            vectors.av_bsf_graph_get_filter = FunctionResolver.GetFunctionDelegate<vectors.av_bsf_graph_get_filter_delegate>("avcodec", "av_bsf_graph_get_filter", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
+            return vectors.av_bsf_graph_get_filter(@graph, @name);
+        };
+        
+        vectors.av_bsf_graph_get_filter_str = (_AVBitStreamFilterGraph* @graph, byte* @name) =>
+        {
+            vectors.av_bsf_graph_get_filter_str = FunctionResolver.GetFunctionDelegate<vectors.av_bsf_graph_get_filter_str_delegate>("avcodec", "av_bsf_graph_get_filter", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
+            return vectors.av_bsf_graph_get_filter_str(@graph, @name);
+        };
+        
+        vectors.av_bsf_graph_source_needs_input = (_AVBitStreamFilterGraph* @graph) =>
+        {
+            vectors.av_bsf_graph_source_needs_input = FunctionResolver.GetFunctionDelegate<vectors.av_bsf_graph_source_needs_input_delegate>("avcodec", "av_bsf_graph_source_needs_input", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
+            return vectors.av_bsf_graph_source_needs_input(@graph);
+        };
+        
         vectors.av_bsf_init = (_AVBSFContext* @ctx) =>
         {
             vectors.av_bsf_init = FunctionResolver.GetFunctionDelegate<vectors.av_bsf_init_delegate>("avcodec", "av_bsf_init", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
             return vectors.av_bsf_init(@ctx);
         };
         
+        vectors.av_bsf_init_dict = (_AVBitStreamFilterContext* @ctx, _AVDictionary** @options) =>
+        {
+            vectors.av_bsf_init_dict = FunctionResolver.GetFunctionDelegate<vectors.av_bsf_init_dict_delegate>("avcodec", "av_bsf_init_dict", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
+            return vectors.av_bsf_init_dict(@ctx, @options);
+        };
+        
+        vectors.av_bsf_init_str = (_AVBitStreamFilterContext* @ctx, string @args) =>
+        {
+            vectors.av_bsf_init_str = FunctionResolver.GetFunctionDelegate<vectors.av_bsf_init_str_delegate>("avcodec", "av_bsf_init_str", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
+            return vectors.av_bsf_init_str(@ctx, @args);
+        };
+        
+        vectors.av_bsf_init_str_str = (_AVBitStreamFilterContext* @ctx, byte* @args) =>
+        {
+            vectors.av_bsf_init_str_str = FunctionResolver.GetFunctionDelegate<vectors.av_bsf_init_str_str_delegate>("avcodec", "av_bsf_init_str", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
+            return vectors.av_bsf_init_str_str(@ctx, @args);
+        };
+        
         vectors.av_bsf_iterate = (void** @opaque) =>
         {
             vectors.av_bsf_iterate = FunctionResolver.GetFunctionDelegate<vectors.av_bsf_iterate_delegate>("avcodec", "av_bsf_iterate", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
             return vectors.av_bsf_iterate(@opaque);
+        };
+        
+        vectors.av_bsf_link = (_AVBitStreamFilterContext* @src, uint @srcpad, _AVBitStreamFilterContext* @dst, uint @dstpad) =>
+        {
+            vectors.av_bsf_link = FunctionResolver.GetFunctionDelegate<vectors.av_bsf_link_delegate>("avcodec", "av_bsf_link", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
+            return vectors.av_bsf_link(@src, @srcpad, @dst, @dstpad);
         };
         
         vectors.av_bsf_list_alloc = () =>
@@ -229,6 +313,18 @@ public static unsafe partial class DynamicallyLoadedBindings
             return vectors.av_bsf_list_parse_str_str(@str, @bsf);
         };
         
+        vectors.av_bsf_pad_get_codec_ids = (_AVBitStreamFilterPad* @pads, int @pad_idx) =>
+        {
+            vectors.av_bsf_pad_get_codec_ids = FunctionResolver.GetFunctionDelegate<vectors.av_bsf_pad_get_codec_ids_delegate>("avcodec", "av_bsf_pad_get_codec_ids", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
+            return vectors.av_bsf_pad_get_codec_ids(@pads, @pad_idx);
+        };
+        
+        vectors.av_bsf_pad_get_name = (_AVBitStreamFilterPad* @pads, int @pad_idx) =>
+        {
+            vectors.av_bsf_pad_get_name = FunctionResolver.GetFunctionDelegate<vectors.av_bsf_pad_get_name_delegate>("avcodec", "av_bsf_pad_get_name", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
+            return vectors.av_bsf_pad_get_name(@pads, @pad_idx);
+        };
+        
         vectors.av_bsf_receive_packet = (_AVBSFContext* @ctx, _AVPacket* @pkt) =>
         {
             vectors.av_bsf_receive_packet = FunctionResolver.GetFunctionDelegate<vectors.av_bsf_receive_packet_delegate>("avcodec", "av_bsf_receive_packet", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
@@ -239,6 +335,48 @@ public static unsafe partial class DynamicallyLoadedBindings
         {
             vectors.av_bsf_send_packet = FunctionResolver.GetFunctionDelegate<vectors.av_bsf_send_packet_delegate>("avcodec", "av_bsf_send_packet", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
             return vectors.av_bsf_send_packet(@ctx, @pkt);
+        };
+        
+        vectors.av_bsf_sink_get_packet = (_AVBitStreamFilterContext* @ctx, _AVPacket* @pkt, int @flags) =>
+        {
+            vectors.av_bsf_sink_get_packet = FunctionResolver.GetFunctionDelegate<vectors.av_bsf_sink_get_packet_delegate>("avcodec", "av_bsf_sink_get_packet", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
+            return vectors.av_bsf_sink_get_packet(@ctx, @pkt, @flags);
+        };
+        
+        vectors.av_bsf_sink_get_parameters = (_AVBitStreamFilterContext* @ctx) =>
+        {
+            vectors.av_bsf_sink_get_parameters = FunctionResolver.GetFunctionDelegate<vectors.av_bsf_sink_get_parameters_delegate>("avcodec", "av_bsf_sink_get_parameters", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
+            return vectors.av_bsf_sink_get_parameters(@ctx);
+        };
+        
+        vectors.av_bsf_sink_get_time_base = (_AVBitStreamFilterContext* @ctx) =>
+        {
+            vectors.av_bsf_sink_get_time_base = FunctionResolver.GetFunctionDelegate<vectors.av_bsf_sink_get_time_base_delegate>("avcodec", "av_bsf_sink_get_time_base", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
+            return vectors.av_bsf_sink_get_time_base(@ctx);
+        };
+        
+        vectors.av_bsf_source_add_packet = (_AVBitStreamFilterContext* @ctx, _AVPacket* @pkt, int @flags) =>
+        {
+            vectors.av_bsf_source_add_packet = FunctionResolver.GetFunctionDelegate<vectors.av_bsf_source_add_packet_delegate>("avcodec", "av_bsf_source_add_packet", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
+            return vectors.av_bsf_source_add_packet(@ctx, @pkt, @flags);
+        };
+        
+        vectors.av_bsf_source_close = (_AVBitStreamFilterContext* @ctx, long @pts, uint @flags) =>
+        {
+            vectors.av_bsf_source_close = FunctionResolver.GetFunctionDelegate<vectors.av_bsf_source_close_delegate>("avcodec", "av_bsf_source_close", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
+            return vectors.av_bsf_source_close(@ctx, @pts, @flags);
+        };
+        
+        vectors.av_bsf_source_get_status = (_AVBitStreamFilterContext* @ctx) =>
+        {
+            vectors.av_bsf_source_get_status = FunctionResolver.GetFunctionDelegate<vectors.av_bsf_source_get_status_delegate>("avcodec", "av_bsf_source_get_status", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
+            return vectors.av_bsf_source_get_status(@ctx);
+        };
+        
+        vectors.av_bsf_source_parameters_set = (_AVBitStreamFilterContext* @ctx, _AVCodecParameters* @par) =>
+        {
+            vectors.av_bsf_source_parameters_set = FunctionResolver.GetFunctionDelegate<vectors.av_bsf_source_parameters_set_delegate>("avcodec", "av_bsf_source_parameters_set", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
+            return vectors.av_bsf_source_parameters_set(@ctx, @par);
         };
         
         vectors.av_buffer_alloc = (ulong @size) =>
@@ -359,6 +497,12 @@ public static unsafe partial class DynamicallyLoadedBindings
         {
             vectors.av_buffersink_get_channels = FunctionResolver.GetFunctionDelegate<vectors.av_buffersink_get_channels_delegate>("avfilter", "av_buffersink_get_channels", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
             return vectors.av_buffersink_get_channels(@ctx);
+        };
+        
+        vectors.av_buffersink_get_chroma_location = (_AVFilterContext* @ctx) =>
+        {
+            vectors.av_buffersink_get_chroma_location = FunctionResolver.GetFunctionDelegate<vectors.av_buffersink_get_chroma_location_delegate>("avfilter", "av_buffersink_get_chroma_location", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
+            return vectors.av_buffersink_get_chroma_location(@ctx);
         };
         
         vectors.av_buffersink_get_color_range = (_AVFilterContext* @ctx) =>
@@ -1135,10 +1279,22 @@ public static unsafe partial class DynamicallyLoadedBindings
             return vectors.av_file_map_str(@filename, @bufptr, @size, @log_offset, @log_ctx);
         };
         
+        vectors.av_file_map_shared = (int @fd, ulong @size, void** @bufptr) =>
+        {
+            vectors.av_file_map_shared = FunctionResolver.GetFunctionDelegate<vectors.av_file_map_shared_delegate>("avutil", "av_file_map_shared", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
+            return vectors.av_file_map_shared(@fd, @size, @bufptr);
+        };
+        
         vectors.av_file_unmap = (byte* @bufptr, ulong @size) =>
         {
             vectors.av_file_unmap = FunctionResolver.GetFunctionDelegate<vectors.av_file_unmap_delegate>("avutil", "av_file_unmap", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
             vectors.av_file_unmap(@bufptr, @size);
+        };
+        
+        vectors.av_file_unmap_shared = (void* @bufptr, ulong @size) =>
+        {
+            vectors.av_file_unmap_shared = FunctionResolver.GetFunctionDelegate<vectors.av_file_unmap_shared_delegate>("avutil", "av_file_unmap_shared", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
+            vectors.av_file_unmap_shared(@bufptr, @size);
         };
         
         vectors.av_filename_number_test = (string @filename) =>
@@ -1757,6 +1913,12 @@ public static unsafe partial class DynamicallyLoadedBindings
         {
             vectors.av_hwframe_get_buffer = FunctionResolver.GetFunctionDelegate<vectors.av_hwframe_get_buffer_delegate>("avutil", "av_hwframe_get_buffer", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
             return vectors.av_hwframe_get_buffer(@hwframe_ctx, @frame, @flags);
+        };
+        
+        vectors.av_hwframe_get_transfer_buffer = (_AVBufferRef* @hwframe_ctx, _AVFrame* @frame) =>
+        {
+            vectors.av_hwframe_get_transfer_buffer = FunctionResolver.GetFunctionDelegate<vectors.av_hwframe_get_transfer_buffer_delegate>("avutil", "av_hwframe_get_transfer_buffer", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
+            return vectors.av_hwframe_get_transfer_buffer(@hwframe_ctx, @frame);
         };
         
         vectors.av_hwframe_map = (_AVFrame* @dst, _AVFrame* @src, int @flags) =>
@@ -3577,6 +3739,12 @@ public static unsafe partial class DynamicallyLoadedBindings
             return vectors.avcodec_descriptor_next(@prev);
         };
         
+        vectors.avcodec_encode_reconfigure = (_AVCodecContext* @avctx, _AVDictionary** @options) =>
+        {
+            vectors.avcodec_encode_reconfigure = FunctionResolver.GetFunctionDelegate<vectors.avcodec_encode_reconfigure_delegate>("avcodec", "avcodec_encode_reconfigure", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
+            return vectors.avcodec_encode_reconfigure(@avctx, @options);
+        };
+        
         vectors.avcodec_encode_subtitle = (_AVCodecContext* @avctx, byte* @buf, int @buf_size, _AVSubtitle* @sub) =>
         {
             vectors.avcodec_encode_subtitle = FunctionResolver.GetFunctionDelegate<vectors.avcodec_encode_subtitle_delegate>("avcodec", "avcodec_encode_subtitle", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
@@ -4081,6 +4249,12 @@ public static unsafe partial class DynamicallyLoadedBindings
             vectors.avfilter_graph_set_auto_convert(@graph, @flags);
         };
         
+        vectors.avfilter_graph_set_max_buffered_frames = (_AVFilterGraph* @graph, _AVMediaType @type, uint @frames) =>
+        {
+            vectors.avfilter_graph_set_max_buffered_frames = FunctionResolver.GetFunctionDelegate<vectors.avfilter_graph_set_max_buffered_frames_delegate>("avfilter", "avfilter_graph_set_max_buffered_frames", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
+            return vectors.avfilter_graph_set_max_buffered_frames(@graph, @type, @frames);
+        };
+        
         vectors.avfilter_init_dict = (_AVFilterContext* @ctx, _AVDictionary** @options) =>
         {
             vectors.avfilter_init_dict = FunctionResolver.GetFunctionDelegate<vectors.avfilter_init_dict_delegate>("avfilter", "avfilter_init_dict", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
@@ -4351,6 +4525,12 @@ public static unsafe partial class DynamicallyLoadedBindings
             return vectors.avformat_stream_group_add_stream(@stg, @st);
         };
         
+        vectors.avformat_stream_group_add_stream_group = (_AVStreamGroup* @stg, _AVStreamGroup* @group) =>
+        {
+            vectors.avformat_stream_group_add_stream_group = FunctionResolver.GetFunctionDelegate<vectors.avformat_stream_group_add_stream_group_delegate>("avformat", "avformat_stream_group_add_stream_group", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
+            return vectors.avformat_stream_group_add_stream_group(@stg, @group);
+        };
+        
         vectors.avformat_stream_group_create = (_AVFormatContext* @s, _AVStreamGroupParamsType @type, _AVDictionary** @options) =>
         {
             vectors.avformat_stream_group_create = FunctionResolver.GetFunctionDelegate<vectors.avformat_stream_group_create_delegate>("avformat", "avformat_stream_group_create", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
@@ -4517,6 +4697,18 @@ public static unsafe partial class DynamicallyLoadedBindings
         {
             vectors.avio_open_dir_str = FunctionResolver.GetFunctionDelegate<vectors.avio_open_dir_str_delegate>("avformat", "avio_open_dir", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
             return vectors.avio_open_dir_str(@s, @url, @options);
+        };
+        
+        vectors.avio_open_dir2 = (_AVIODirContext** @s, string @url, _AVIOInterruptCB* @int_cb, _AVDictionary** @options) =>
+        {
+            vectors.avio_open_dir2 = FunctionResolver.GetFunctionDelegate<vectors.avio_open_dir2_delegate>("avformat", "avio_open_dir2", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
+            return vectors.avio_open_dir2(@s, @url, @int_cb, @options);
+        };
+        
+        vectors.avio_open_dir2_str = (_AVIODirContext** @s, byte* @url, _AVIOInterruptCB* @int_cb, _AVDictionary** @options) =>
+        {
+            vectors.avio_open_dir2_str = FunctionResolver.GetFunctionDelegate<vectors.avio_open_dir2_str_delegate>("avformat", "avio_open_dir2", ThrowErrorIfFunctionNotFound) ?? delegate { throw new NotSupportedException(); };
+            return vectors.avio_open_dir2_str(@s, @url, @int_cb, @options);
         };
         
         vectors.avio_open_dyn_buf = (_AVIOContext** @s) =>

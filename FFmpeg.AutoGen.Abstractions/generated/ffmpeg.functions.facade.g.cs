@@ -22,6 +22,7 @@ public static unsafe partial class ffmpeg
     public static long av_add_stable(_AVRational @ts_tb, long @ts, _AVRational @inc_tb, long @inc) => vectors.av_add_stable(@ts_tb, @ts, @inc_tb, @inc);
     
     /// <summary>Returns the AVAlphaMode value for name or an AVError if not found.</summary>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static _AVAlphaMode av_alpha_mode_from_name(string @name) => vectors.av_alpha_mode_from_name(@name);
     
     /// <summary>Returns the AVAlphaMode value for name or an AVError if not found.</summary>
@@ -108,6 +109,7 @@ public static unsafe partial class ffmpeg
     public static void av_bsf_free(_AVBSFContext** @ctx) => vectors.av_bsf_free(@ctx);
     
     /// <summary>Returns a bitstream filter with the specified name or NULL if no such bitstream filter exists.</summary>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static _AVBitStreamFilter* av_bsf_get_by_name(string @name) => vectors.av_bsf_get_by_name(@name);
     
     /// <summary>Returns a bitstream filter with the specified name or NULL if no such bitstream filter exists.</summary>
@@ -120,13 +122,89 @@ public static unsafe partial class ffmpeg
     /// <param name="bsf">Pointer to be set to new instance of pass-through bitstream filter</param>
     public static int av_bsf_get_null_filter(_AVBSFContext** @bsf) => vectors.av_bsf_get_null_filter(@bsf);
     
+    /// <summary>Allocate a filter graph.</summary>
+    public static _AVBitStreamFilterGraph* av_bsf_graph_alloc() => vectors.av_bsf_graph_alloc();
+    
+    /// <summary>Create a new filter instance in a filter graph.</summary>
+    /// <param name="filt_ctx">A pointer into which the pointer to the newly-allocated context will be written on success. May be NULL. Note that it is also retrievable directly through AVBitStreamFilterGraph.filters or with</param>
+    /// <param name="filter">the filter to create an instance of</param>
+    /// <param name="name">Name to give to the new instance (will be copied to AVBitStreamFilterContext.name). This may be used by the caller to identify different filters, libavcodec itself assigns no semantics to this parameter. May be NULL.</param>
+    /// <param name="graph">graph in which the new filter will be used</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+    public static int av_bsf_graph_alloc_filter(_AVBitStreamFilterContext** @filt_ctx, _AVBitStreamFilter* @filter, string @name, _AVBitStreamFilterGraph* @graph) => vectors.av_bsf_graph_alloc_filter(@filt_ctx, @filter, @name, @graph);
+    
+    /// <summary>Create a new filter instance in a filter graph.</summary>
+    /// <param name="filt_ctx">A pointer into which the pointer to the newly-allocated context will be written on success. May be NULL. Note that it is also retrievable directly through AVBitStreamFilterGraph.filters or with</param>
+    /// <param name="filter">the filter to create an instance of</param>
+    /// <param name="name">Name to give to the new instance (will be copied to AVBitStreamFilterContext.name). This may be used by the caller to identify different filters, libavcodec itself assigns no semantics to this parameter. May be NULL.</param>
+    /// <param name="graph">graph in which the new filter will be used</param>
+    public static int av_bsf_graph_alloc_filter(_AVBitStreamFilterContext** @filt_ctx, _AVBitStreamFilter* @filter, byte* @name, _AVBitStreamFilterGraph* @graph) => vectors.av_bsf_graph_alloc_filter_str(@filt_ctx, @filter, @name, @graph);
+    
+    /// <summary>Check validity and configure all the links and formats in the graph.</summary>
+    /// <param name="graphctx">the filter graph</param>
+    /// <param name="log_ctx">context used for logging</param>
+    public static int av_bsf_graph_config(_AVBitStreamFilterGraph* @graphctx, void* @log_ctx) => vectors.av_bsf_graph_config(@graphctx, @log_ctx);
+    
+    /// <summary>A convenience wrapper that allocates and initializes a filter in a single step. The filter instance is created from the filter filt and inited with the parameter args.</summary>
+    /// <param name="filt_ctx">A pointer into which the pointer to the newly-allocated context will be written on success. May be NULL. Note that it is also retrievable directly through AVBitStreamFilterGraph.filters or with</param>
+    /// <param name="name">the instance name to give to the created filter instance</param>
+    /// <param name="graph_ctx">the filter graph</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+    public static int av_bsf_graph_create_filter(_AVBitStreamFilterContext** @filt_ctx, _AVBitStreamFilter* @filt, string @name, _AVDictionary** @options, _AVBitStreamFilterGraph* @graph_ctx) => vectors.av_bsf_graph_create_filter(@filt_ctx, @filt, @name, @options, @graph_ctx);
+    
+    /// <summary>A convenience wrapper that allocates and initializes a filter in a single step. The filter instance is created from the filter filt and inited with the parameter args.</summary>
+    /// <param name="filt_ctx">A pointer into which the pointer to the newly-allocated context will be written on success. May be NULL. Note that it is also retrievable directly through AVBitStreamFilterGraph.filters or with</param>
+    /// <param name="name">the instance name to give to the created filter instance</param>
+    /// <param name="graph_ctx">the filter graph</param>
+    public static int av_bsf_graph_create_filter(_AVBitStreamFilterContext** @filt_ctx, _AVBitStreamFilter* @filt, byte* @name, _AVDictionary** @options, _AVBitStreamFilterGraph* @graph_ctx) => vectors.av_bsf_graph_create_filter_str(@filt_ctx, @filt, @name, @options, @graph_ctx);
+    
+    /// <summary>Free a graph, destroy its links, and set *graph to NULL. If *graph is NULL, do nothing.</summary>
+    public static void av_bsf_graph_free(_AVBitStreamFilterGraph** @graph) => vectors.av_bsf_graph_free(@graph);
+    
+    /// <summary>Get a filter instance identified by instance name from graph.</summary>
+    /// <param name="graph">filter graph to search through.</param>
+    /// <param name="name">filter instance name (should be unique in the graph).</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+    public static _AVBitStreamFilterContext* av_bsf_graph_get_filter(_AVBitStreamFilterGraph* @graph, string @name) => vectors.av_bsf_graph_get_filter(@graph, @name);
+    
+    /// <summary>Get a filter instance identified by instance name from graph.</summary>
+    /// <param name="graph">filter graph to search through.</param>
+    /// <param name="name">filter instance name (should be unique in the graph).</param>
+    public static _AVBitStreamFilterContext* av_bsf_graph_get_filter(_AVBitStreamFilterGraph* @graph, byte* @name) => vectors.av_bsf_graph_get_filter_str(@graph, @name);
+    
+    /// <summary>Get the index of the source filter in the filtergraph that reported needing input more urgently.</summary>
+    public static int av_bsf_graph_source_needs_input(_AVBitStreamFilterGraph* @graph) => vectors.av_bsf_graph_source_needs_input(@graph);
+    
     /// <summary>Prepare the filter for use, after all the parameters and options have been set.</summary>
     /// <param name="ctx">a AVBSFContext previously allocated with av_bsf_alloc()</param>
     public static int av_bsf_init(_AVBSFContext* @ctx) => vectors.av_bsf_init(@ctx);
     
+    /// <summary>Initialize a filter with the supplied dictionary of options.</summary>
+    /// <param name="ctx">uninitialized filter context to initialize</param>
+    /// <param name="options">An AVDictionary filled with options for this filter. On return this parameter will be destroyed and replaced with a dict containing options that were not found. This dictionary must be freed by the caller. May be NULL, then this function is equivalent to av_bsf_init_str() with the second parameter set to NULL.</param>
+    public static int av_bsf_init_dict(_AVBitStreamFilterContext* @ctx, _AVDictionary** @options) => vectors.av_bsf_init_dict(@ctx, @options);
+    
+    /// <summary>Initialize a filter with the supplied parameters.</summary>
+    /// <param name="ctx">uninitialized filter context to initialize</param>
+    /// <param name="args">Options to initialize the filter with. This must be a &apos;:&apos;-separated list of options in the &apos;key=value&apos; form. May be NULL if the options have been set directly using the AVOptions API or there are no options that need to be set.</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+    public static int av_bsf_init_str(_AVBitStreamFilterContext* @ctx, string @args) => vectors.av_bsf_init_str(@ctx, @args);
+    
+    /// <summary>Initialize a filter with the supplied parameters.</summary>
+    /// <param name="ctx">uninitialized filter context to initialize</param>
+    /// <param name="args">Options to initialize the filter with. This must be a &apos;:&apos;-separated list of options in the &apos;key=value&apos; form. May be NULL if the options have been set directly using the AVOptions API or there are no options that need to be set.</param>
+    public static int av_bsf_init_str(_AVBitStreamFilterContext* @ctx, byte* @args) => vectors.av_bsf_init_str_str(@ctx, @args);
+    
     /// <summary>Iterate over all registered bitstream filters.</summary>
     /// <param name="opaque">a pointer where libavcodec will store the iteration state. Must point to NULL to start the iteration.</param>
     public static _AVBitStreamFilter* av_bsf_iterate(void** @opaque) => vectors.av_bsf_iterate(@opaque);
+    
+    /// <summary>Link two filters together.</summary>
+    /// <param name="src">the source filter</param>
+    /// <param name="srcpad">index of the output pad on the source filter</param>
+    /// <param name="dst">the destination filter</param>
+    /// <param name="dstpad">index of the input pad on the destination filter</param>
+    public static int av_bsf_link(_AVBitStreamFilterContext* @src, uint @srcpad, _AVBitStreamFilterContext* @dst, uint @dstpad) => vectors.av_bsf_link(@src, @srcpad, @dst, @dstpad);
     
     /// <summary>Allocate empty list of bitstream filters. The list must be later freed by av_bsf_list_free() or finalized by av_bsf_list_finalize().</summary>
     public static _AVBSFList* av_bsf_list_alloc() => vectors.av_bsf_list_alloc();
@@ -140,6 +218,7 @@ public static unsafe partial class ffmpeg
     /// <param name="lst">List to append to</param>
     /// <param name="bsf_name">Name of the bitstream filter</param>
     /// <param name="options">Options for the bitstream filter, can be set to NULL</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_bsf_list_append2(_AVBSFList* @lst, string @bsf_name, _AVDictionary** @options) => vectors.av_bsf_list_append2(@lst, @bsf_name, @options);
     
     /// <summary>Construct new bitstream filter context given it&apos;s name and options and append it to the list of bitstream filters.</summary>
@@ -160,12 +239,23 @@ public static unsafe partial class ffmpeg
     /// <summary>Parse string describing list of bitstream filters and create single AVBSFContext describing the whole chain of bitstream filters. Resulting AVBSFContext can be treated as any other AVBSFContext freshly allocated by av_bsf_alloc().</summary>
     /// <param name="str">String describing chain of bitstream filters in format `bsf1[=opt1=val1:opt2=val2][,bsf2]`</param>
     /// <param name="bsf">Pointer to be set to newly created structure representing the chain of bitstream filters</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_bsf_list_parse_str(string @str, _AVBSFContext** @bsf) => vectors.av_bsf_list_parse_str(@str, @bsf);
     
     /// <summary>Parse string describing list of bitstream filters and create single AVBSFContext describing the whole chain of bitstream filters. Resulting AVBSFContext can be treated as any other AVBSFContext freshly allocated by av_bsf_alloc().</summary>
     /// <param name="str">String describing chain of bitstream filters in format `bsf1[=opt1=val1:opt2=val2][,bsf2]`</param>
     /// <param name="bsf">Pointer to be set to newly created structure representing the chain of bitstream filters</param>
     public static int av_bsf_list_parse_str(byte* @str, _AVBSFContext** @bsf) => vectors.av_bsf_list_parse_str_str(@str, @bsf);
+    
+    /// <summary>Get the codec ids supported by an AVBitStreamFilterPad.</summary>
+    /// <param name="pads">an array of AVBitStreamFilterPads</param>
+    /// <param name="pad_idx">index of the pad in the array; it is the caller&apos;s responsibility to ensure the index is valid</param>
+    public static _AVCodecID* av_bsf_pad_get_codec_ids(_AVBitStreamFilterPad* @pads, int @pad_idx) => vectors.av_bsf_pad_get_codec_ids(@pads, @pad_idx);
+    
+    /// <summary>Get the name of an AVBitStreamFilterPad.</summary>
+    /// <param name="pads">an array of AVBitStreamFilterPads</param>
+    /// <param name="pad_idx">index of the pad in the array; it is the caller&apos;s responsibility to ensure the index is valid</param>
+    public static string av_bsf_pad_get_name(_AVBitStreamFilterPad* @pads, int @pad_idx) => vectors.av_bsf_pad_get_name(@pads, @pad_idx);
     
     /// <summary>Retrieve a filtered packet.</summary>
     /// <param name="ctx">an initialized AVBSFContext</param>
@@ -176,6 +266,29 @@ public static unsafe partial class ffmpeg
     /// <param name="ctx">an initialized AVBSFContext</param>
     /// <param name="pkt">the packet to filter. The bitstream filter will take ownership of the packet and reset the contents of pkt. pkt is not touched if an error occurs. If pkt is empty (i.e. NULL, or pkt-&gt;data is NULL and pkt-&gt;side_data_elems zero), it signals the end of the stream (i.e. no more non-empty packets will be sent; sending more empty packets does nothing) and will cause the filter to output any packets it may have buffered internally.</param>
     public static int av_bsf_send_packet(_AVBSFContext* @ctx, _AVPacket* @pkt) => vectors.av_bsf_send_packet(@ctx, @pkt);
+    
+    /// <summary>Get a packet with filtered data from sink and put it in packet.</summary>
+    /// <param name="ctx">pointer to a sink filter context.</param>
+    /// <param name="flags">a combination of AV_BSF_SINK_FLAG_* flags</param>
+    public static int av_bsf_sink_get_packet(_AVBitStreamFilterContext* @ctx, _AVPacket* @pkt, int @flags) => vectors.av_bsf_sink_get_packet(@ctx, @pkt, @flags);
+    
+    public static _AVCodecParameters* av_bsf_sink_get_parameters(_AVBitStreamFilterContext* @ctx) => vectors.av_bsf_sink_get_parameters(@ctx);
+    
+    public static _AVRational av_bsf_sink_get_time_base(_AVBitStreamFilterContext* @ctx) => vectors.av_bsf_sink_get_time_base(@ctx);
+    
+    /// <summary>Add a packet to the buffer source.</summary>
+    /// <param name="flags">a combination of AV_BSF_SOURCE_FLAG_*</param>
+    public static int av_bsf_source_add_packet(_AVBitStreamFilterContext* @ctx, _AVPacket* @pkt, int @flags) => vectors.av_bsf_source_add_packet(@ctx, @pkt, @flags);
+    
+    /// <summary>Close the source after EOF.</summary>
+    public static int av_bsf_source_close(_AVBitStreamFilterContext* @ctx, long @pts, uint @flags) => vectors.av_bsf_source_close(@ctx, @pts, @flags);
+    
+    /// <summary>Returns 0 or a negative AVERROR code. Currently, this will only ever return AVERROR(EOF), to indicate that the buffer source has been closed, either as a result of av_bsf_source_close(), or because the downstream filter is no longer accepting new data.</summary>
+    public static int av_bsf_source_get_status(_AVBitStreamFilterContext* @ctx) => vectors.av_bsf_source_get_status(@ctx);
+    
+    /// <summary>Initialize the source filter with the provided parameters. This function may be called multiple times, the later calls override the previous ones. Some of the parameters may also be set through AVOptions, then whatever method is used last takes precedence.</summary>
+    /// <param name="ctx">an instance of the source filter</param>
+    public static int av_bsf_source_parameters_set(_AVBitStreamFilterContext* @ctx, _AVCodecParameters* @par) => vectors.av_bsf_source_parameters_set(@ctx, @par);
     
     /// <summary>Allocate an AVBuffer of the given size using av_malloc().</summary>
     public static _AVBufferRef* av_buffer_alloc(ulong @size) => vectors.av_buffer_alloc(@size);
@@ -251,6 +364,8 @@ public static unsafe partial class ffmpeg
     public static int av_buffersink_get_ch_layout(_AVFilterContext* @ctx, _AVChannelLayout* @ch_layout) => vectors.av_buffersink_get_ch_layout(@ctx, @ch_layout);
     
     public static int av_buffersink_get_channels(_AVFilterContext* @ctx) => vectors.av_buffersink_get_channels(@ctx);
+    
+    public static _AVChromaLocation av_buffersink_get_chroma_location(_AVFilterContext* @ctx) => vectors.av_buffersink_get_chroma_location(@ctx);
     
     public static _AVColorRange av_buffersink_get_color_range(_AVFilterContext* @ctx) => vectors.av_buffersink_get_color_range(@ctx);
     
@@ -344,6 +459,7 @@ public static unsafe partial class ffmpeg
     public static void av_channel_description_bprint(_AVBPrint* @bp, _AVChannel @channel_id) => vectors.av_channel_description_bprint(@bp, @channel_id);
     
     /// <summary>This is the inverse function of av_channel_name().</summary>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static _AVChannel av_channel_from_string(string @name) => vectors.av_channel_from_string(@name);
     
     /// <summary>This is the inverse function of av_channel_name().</summary>
@@ -361,6 +477,7 @@ public static unsafe partial class ffmpeg
     /// <summary>Get a channel described by the given string.</summary>
     /// <param name="channel_layout">input channel layout</param>
     /// <param name="name">string describing the channel to obtain</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static _AVChannel av_channel_layout_channel_from_string(_AVChannelLayout* @channel_layout, string @name) => vectors.av_channel_layout_channel_from_string(@channel_layout, @name);
     
     /// <summary>Get a channel described by the given string.</summary>
@@ -409,6 +526,7 @@ public static unsafe partial class ffmpeg
     /// <summary>Initialize a channel layout from a given string description. The input string can be represented by: - the formal channel layout name (returned by av_channel_layout_describe()) - single or multiple channel names (returned by av_channel_name(), eg. &quot;FL&quot;, or concatenated with &quot;+&quot;, each optionally containing a custom name after a &quot;@&quot;, eg. &quot;FL@Left+FR@Right+LFE&quot;) - a decimal or hexadecimal value of a native channel layout (eg. &quot;4&quot; or &quot;0x4&quot;) - the number of channels with default layout (eg. &quot;4c&quot;) - the number of unordered channels (eg. &quot;4C&quot; or &quot;4 channels&quot;) - the ambisonic order followed by optional non-diegetic channels (eg. &quot;ambisonic 2+stereo&quot;) On error, the channel layout will remain uninitialized, but not necessarily untouched.</summary>
     /// <param name="channel_layout">uninitialized channel layout for the result</param>
     /// <param name="str">string describing the channel layout</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_channel_layout_from_string(_AVChannelLayout* @channel_layout, string @str) => vectors.av_channel_layout_from_string(@channel_layout, @str);
     
     /// <summary>Initialize a channel layout from a given string description. The input string can be represented by: - the formal channel layout name (returned by av_channel_layout_describe()) - single or multiple channel names (returned by av_channel_name(), eg. &quot;FL&quot;, or concatenated with &quot;+&quot;, each optionally containing a custom name after a &quot;@&quot;, eg. &quot;FL@Left+FR@Right+LFE&quot;) - a decimal or hexadecimal value of a native channel layout (eg. &quot;4&quot; or &quot;0x4&quot;) - the number of channels with default layout (eg. &quot;4c&quot;) - the number of unordered channels (eg. &quot;4C&quot; or &quot;4 channels&quot;) - the ambisonic order followed by optional non-diegetic channels (eg. &quot;ambisonic 2+stereo&quot;) On error, the channel layout will remain uninitialized, but not necessarily untouched.</summary>
@@ -424,6 +542,7 @@ public static unsafe partial class ffmpeg
     /// <summary>Get the index in a channel layout of a channel described by the given string. In case multiple channels are found, only the first match will be returned.</summary>
     /// <param name="channel_layout">input channel layout</param>
     /// <param name="name">string describing the channel whose index to obtain</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_channel_layout_index_from_string(_AVChannelLayout* @channel_layout, string @name) => vectors.av_channel_layout_index_from_string(@channel_layout, @name);
     
     /// <summary>Get the index in a channel layout of a channel described by the given string. In case multiple channels are found, only the first match will be returned.</summary>
@@ -465,6 +584,7 @@ public static unsafe partial class ffmpeg
     public static int av_chroma_location_enum_to_pos(int* @xpos, int* @ypos, _AVChromaLocation @pos) => vectors.av_chroma_location_enum_to_pos(@xpos, @ypos, @pos);
     
     /// <summary>Returns the AVChromaLocation value for name or an AVError if not found.</summary>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_chroma_location_from_name(string @name) => vectors.av_chroma_location_from_name(@name);
     
     /// <summary>Returns the AVChromaLocation value for name or an AVError if not found.</summary>
@@ -505,6 +625,7 @@ public static unsafe partial class ffmpeg
     public static _AVCodec* av_codec_iterate(void** @opaque) => vectors.av_codec_iterate(@opaque);
     
     /// <summary>Returns the AVColorPrimaries value for name or an AVError if not found.</summary>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_color_primaries_from_name(string @name) => vectors.av_color_primaries_from_name(@name);
     
     /// <summary>Returns the AVColorPrimaries value for name or an AVError if not found.</summary>
@@ -514,6 +635,7 @@ public static unsafe partial class ffmpeg
     public static string av_color_primaries_name(_AVColorPrimaries @primaries) => vectors.av_color_primaries_name(@primaries);
     
     /// <summary>Returns the AVColorRange value for name or an AVError if not found.</summary>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_color_range_from_name(string @name) => vectors.av_color_range_from_name(@name);
     
     /// <summary>Returns the AVColorRange value for name or an AVError if not found.</summary>
@@ -523,6 +645,7 @@ public static unsafe partial class ffmpeg
     public static string av_color_range_name(_AVColorRange @range) => vectors.av_color_range_name(@range);
     
     /// <summary>Returns the AVColorSpace value for name or an AVError if not found.</summary>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_color_space_from_name(string @name) => vectors.av_color_space_from_name(@name);
     
     /// <summary>Returns the AVColorSpace value for name or an AVError if not found.</summary>
@@ -532,6 +655,7 @@ public static unsafe partial class ffmpeg
     public static string av_color_space_name(_AVColorSpace @space) => vectors.av_color_space_name(@space);
     
     /// <summary>Returns the AVColorTransferCharacteristic value for name or an AVError if not found.</summary>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_color_transfer_from_name(string @name) => vectors.av_color_transfer_from_name(@name);
     
     /// <summary>Returns the AVColorTransferCharacteristic value for name or an AVError if not found.</summary>
@@ -608,6 +732,7 @@ public static unsafe partial class ffmpeg
     /// <param name="key">Matching key</param>
     /// <param name="prev">Set to the previous matching element to find the next. If set to NULL the first matching element is returned.</param>
     /// <param name="flags">A collection of AV_DICT_* flags controlling how the entry is retrieved</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static _AVDictionaryEntry* av_dict_get(_AVDictionary* @m, string @key, _AVDictionaryEntry* @prev, int @flags) => vectors.av_dict_get(@m, @key, @prev, @flags);
     
     /// <summary>Get a dictionary entry with matching key.</summary>
@@ -632,6 +757,7 @@ public static unsafe partial class ffmpeg
     /// <param name="key_val_sep">A 0-terminated list of characters used to separate key from value</param>
     /// <param name="pairs_sep">A 0-terminated list of characters used to separate two pairs from each other</param>
     /// <param name="flags">Flags to use when adding to the dictionary. ::AV_DICT_DONT_STRDUP_KEY and ::AV_DICT_DONT_STRDUP_VAL are ignored since the key/value tokens will always be duplicated.</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_dict_parse_string(_AVDictionary** @pm, string @str, string @key_val_sep, string @pairs_sep, int @flags) => vectors.av_dict_parse_string(@pm, @str, @key_val_sep, @pairs_sep, @flags);
     
     /// <summary>Parse the key/value pairs list and add the parsed entries to a dictionary.</summary>
@@ -644,6 +770,7 @@ public static unsafe partial class ffmpeg
     /// <param name="pm">Pointer to a pointer to a dictionary struct. If *pm is NULL a dictionary struct is allocated and put in *pm.</param>
     /// <param name="key">Entry key to add to *pm (will either be av_strduped or added as a new key depending on flags)</param>
     /// <param name="value">Entry value to add to *pm (will be av_strduped or added as a new key depending on flags). Passing a NULL value will cause an existing entry to be deleted.</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_dict_set(_AVDictionary** @pm, string @key, string @value, int @flags) => vectors.av_dict_set(@pm, @key, @value, @flags);
     
     /// <summary>Set the given entry in *pm, overwriting an existing entry.</summary>
@@ -653,6 +780,7 @@ public static unsafe partial class ffmpeg
     public static int av_dict_set(_AVDictionary** @pm, byte* @key, byte* @value, int @flags) => vectors.av_dict_set_str(@pm, @key, @value, @flags);
     
     /// <summary>Convenience wrapper for av_dict_set() that converts the value to a string and stores it.</summary>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_dict_set_int(_AVDictionary** @pm, string @key, long @value, int @flags) => vectors.av_dict_set_int(@pm, @key, @value, @flags);
     
     /// <summary>Convenience wrapper for av_dict_set() that converts the value to a string and stores it.</summary>
@@ -674,6 +802,7 @@ public static unsafe partial class ffmpeg
     public static void av_display_rotation_set(ref int9 @matrix, double @angle) => vectors.av_display_rotation_set(ref @matrix, @angle);
     
     /// <summary>Returns The AV_DISPOSITION_* flag corresponding to disp or a negative error code if disp does not correspond to a known stream disposition.</summary>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_disposition_from_string(string @disp) => vectors.av_disposition_from_string(@disp);
     
     /// <summary>Returns The AV_DISPOSITION_* flag corresponding to disp or a negative error code if disp does not correspond to a known stream disposition.</summary>
@@ -693,6 +822,7 @@ public static unsafe partial class ffmpeg
     /// <param name="index">index of the stream to dump information about</param>
     /// <param name="url">the URL to print, such as source or destination file</param>
     /// <param name="is_output">Select whether the specified context is an input(0) or output(1)</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static void av_dump_format(_AVFormatContext* @ic, int @index, string @url, int @is_output) => vectors.av_dump_format(@ic, @index, @url, @is_output);
     
     /// <summary>Print detailed information about the input or output format, such as duration, bitrate, streams, container, programs, metadata, side data, codec and time base.</summary>
@@ -786,6 +916,7 @@ public static unsafe partial class ffmpeg
     /// <param name="size">pointee is set to the size in bytes of the buffer</param>
     /// <param name="log_offset">loglevel offset used for logging</param>
     /// <param name="log_ctx">context used for logging</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_file_map(string @filename, byte** @bufptr, ulong* @size, int @log_offset, void* @log_ctx) => vectors.av_file_map(@filename, @bufptr, @size, @log_offset, @log_ctx);
     
     /// <summary>Read the file with name filename, and put its content in a newly allocated buffer or map it with mmap() when available. In case of success set *bufptr to the read or mmapped buffer, and *size to the size in bytes of the buffer in *bufptr. Unlike mmap this function succeeds with zero sized files, in this case *bufptr will be set to NULL and *size will be set to 0. The returned buffer must be released with av_file_unmap().</summary>
@@ -796,13 +927,25 @@ public static unsafe partial class ffmpeg
     /// <param name="log_ctx">context used for logging</param>
     public static int av_file_map(byte* @filename, byte** @bufptr, ulong* @size, int @log_offset, void* @log_ctx) => vectors.av_file_map_str(@filename, @bufptr, @size, @log_offset, @log_ctx);
     
+    /// <summary>Map the beginning of an open file into memory for shared read and write access.</summary>
+    /// <param name="fd">file descriptor of a file opened for reading and writing</param>
+    /// <param name="size">number of bytes to map, must not be zero</param>
+    /// <param name="bufptr">pointee is set to the mapped memory</param>
+    public static int av_file_map_shared(int @fd, ulong @size, void** @bufptr) => vectors.av_file_map_shared(@fd, @size, @bufptr);
+    
     /// <summary>Unmap or free the buffer bufptr created by av_file_map().</summary>
     /// <param name="bufptr">the buffer previously created with av_file_map()</param>
     /// <param name="size">size in bytes of bufptr, must be the same as returned by av_file_map()</param>
     public static void av_file_unmap(byte* @bufptr, ulong @size) => vectors.av_file_unmap(@bufptr, @size);
     
+    /// <summary>Unmap the memory mapped by av_file_map_shared().</summary>
+    /// <param name="bufptr">the memory previously mapped by av_file_map_shared()</param>
+    /// <param name="size">size in bytes of the mapping, must be the same as passed to av_file_map_shared()</param>
+    public static void av_file_unmap_shared(void* @bufptr, ulong @size) => vectors.av_file_unmap_shared(@bufptr, @size);
+    
     /// <summary>Check whether filename actually is a numbered sequence generator.</summary>
     /// <param name="filename">possible numbered sequence string</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_filename_number_test(string @filename) => vectors.av_filename_number_test(@filename);
     
     /// <summary>Check whether filename actually is a numbered sequence generator.</summary>
@@ -830,6 +973,7 @@ public static unsafe partial class ffmpeg
     public static int av_find_default_stream_index(_AVFormatContext* @s) => vectors.av_find_default_stream_index(@s);
     
     /// <summary>Find AVInputFormat based on the short name of the input format.</summary>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static _AVInputFormat* av_find_input_format(string @short_name) => vectors.av_find_input_format(@short_name);
     
     /// <summary>Find AVInputFormat based on the short name of the input format.</summary>
@@ -1012,6 +1156,7 @@ public static unsafe partial class ffmpeg
     /// <param name="codec_id">the codec</param>
     public static int av_get_exact_bits_per_sample(_AVCodecID @codec_id) => vectors.av_get_exact_bits_per_sample(@codec_id);
     
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_get_frame_filename(byte* @buf, int @buf_size, string @path, int @number) => vectors.av_get_frame_filename(@buf, @buf_size, @path, @number);
     
     public static int av_get_frame_filename(byte* @buf, int @buf_size, byte* @path, int @number) => vectors.av_get_frame_filename_str(@buf, @buf_size, @path, @number);
@@ -1022,6 +1167,7 @@ public static unsafe partial class ffmpeg
     /// <param name="path">numbered sequence string</param>
     /// <param name="number">frame number</param>
     /// <param name="flags">AV_FRAME_FILENAME_FLAGS_*</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_get_frame_filename2(byte* @buf, int @buf_size, string @path, int @number, int @flags) => vectors.av_get_frame_filename2(@buf, @buf_size, @path, @number, @flags);
     
     /// <summary>Return in &apos;buf&apos; the path with &apos;%d&apos; replaced by a number.</summary>
@@ -1063,6 +1209,7 @@ public static unsafe partial class ffmpeg
     public static byte av_get_picture_type_char(_AVPictureType @pict_type) => vectors.av_get_picture_type_char(@pict_type);
     
     /// <summary>Return the pixel format corresponding to name.</summary>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static _AVPixelFormat av_get_pix_fmt(string @name) => vectors.av_get_pix_fmt(@name);
     
     /// <summary>Return the pixel format corresponding to name.</summary>
@@ -1092,6 +1239,7 @@ public static unsafe partial class ffmpeg
     public static string av_get_profile_name(_AVCodec* @codec, int @profile) => vectors.av_get_profile_name(@codec, @profile);
     
     /// <summary>Return a sample format corresponding to name, or AV_SAMPLE_FMT_NONE on error.</summary>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static _AVSampleFormat av_get_sample_fmt(string @name) => vectors.av_get_sample_fmt(@name);
     
     /// <summary>Return a sample format corresponding to name, or AV_SAMPLE_FMT_NONE on error.</summary>
@@ -1124,6 +1272,7 @@ public static unsafe partial class ffmpeg
     public static int av_grow_packet(_AVPacket* @pkt, int @grow_by) => vectors.av_grow_packet(@pkt, @grow_by);
     
     /// <summary>Guess the codec ID based upon muxer and filename.</summary>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static _AVCodecID av_guess_codec(_AVOutputFormat* @fmt, string @short_name, string @filename, string @mime_type, _AVMediaType @type) => vectors.av_guess_codec(@fmt, @short_name, @filename, @mime_type, @type);
     
     /// <summary>Guess the codec ID based upon muxer and filename.</summary>
@@ -1133,6 +1282,7 @@ public static unsafe partial class ffmpeg
     /// <param name="short_name">if non-NULL checks if short_name matches with the names of the registered formats</param>
     /// <param name="filename">if non-NULL checks if filename terminates with the extensions of the registered formats</param>
     /// <param name="mime_type">if non-NULL checks if mime_type matches with the MIME type of the registered formats</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static _AVOutputFormat* av_guess_format(string @short_name, string @filename, string @mime_type) => vectors.av_guess_format(@short_name, @filename, @mime_type);
     
     /// <summary>Return the output format in the list of registered output formats which best matches the provided parameters, or return NULL if there is no match.</summary>
@@ -1176,6 +1326,7 @@ public static unsafe partial class ffmpeg
     /// <param name="device">A type-specific string identifying the device to open.</param>
     /// <param name="opts">A dictionary of additional (type-specific) options to use in opening the device. The dictionary remains owned by the caller.</param>
     /// <param name="flags">currently unused</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_hwdevice_ctx_create(_AVBufferRef** @device_ctx, _AVHWDeviceType @type, string @device, _AVDictionary* @opts, int @flags) => vectors.av_hwdevice_ctx_create(@device_ctx, @type, @device, @opts, @flags);
     
     /// <summary>Open a device of the specified type and create an AVHWDeviceContext for it.</summary>
@@ -1207,6 +1358,7 @@ public static unsafe partial class ffmpeg
     
     /// <summary>Look up an AVHWDeviceType by name.</summary>
     /// <param name="name">String name of the device type (case-insensitive).</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static _AVHWDeviceType av_hwdevice_find_type_by_name(string @name) => vectors.av_hwdevice_find_type_by_name(@name);
     
     /// <summary>Look up an AVHWDeviceType by name.</summary>
@@ -1255,6 +1407,11 @@ public static unsafe partial class ffmpeg
     /// <param name="frame">an empty (freshly allocated or unreffed) frame to be filled with newly allocated buffers.</param>
     /// <param name="flags">currently unused, should be set to zero</param>
     public static int av_hwframe_get_buffer(_AVBufferRef* @hwframe_ctx, _AVFrame* @frame, int @flags) => vectors.av_hwframe_get_buffer(@hwframe_ctx, @frame, @flags);
+    
+    /// <summary>Allocate the buffers of a software frame that data is transferred to or from frames of the given AVHWFramesContext.</summary>
+    /// <param name="hwframe_ctx">a reference to an AVHWFramesContext</param>
+    /// <param name="frame">a video frame with format, width and height set and no data buffers</param>
+    public static int av_hwframe_get_transfer_buffer(_AVBufferRef* @hwframe_ctx, _AVFrame* @frame) => vectors.av_hwframe_get_transfer_buffer(@hwframe_ctx, @frame);
     
     /// <summary>Map a hardware frame.</summary>
     /// <param name="dst">Destination frame, to contain the mapping.</param>
@@ -1426,7 +1583,7 @@ public static unsafe partial class ffmpeg
     
     /// <summary>Write a packet to an output media file ensuring correct interleaving.</summary>
     /// <param name="s">media file handle</param>
-    /// <param name="pkt">The packet containing the data to be written. If the packet is reference-counted, this function will take ownership of this reference and unreference it later when it sees fit. If the packet is not reference-counted, libavformat will make a copy. The returned packet will be blank (as if returned from av_packet_alloc()), even on error. This parameter can be NULL (at any time, not just at the end), to flush the interleaving queues. Packet&apos;s &quot;stream_index&quot; field must be set to the index of the corresponding stream in &quot;s-&gt;streams&quot;. The timestamps ( &quot;pts&quot;, &quot;dts&quot;) must be set to correct values in the stream&apos;s timebase (unless the output format is flagged with the AVFMT_NOTIMESTAMPS flag, then they can be set to AV_NOPTS_VALUE). The dts for subsequent packets in one stream must be strictly increasing (unless the output format is flagged with the AVFMT_TS_NONSTRICT, then they merely have to be nondecreasing). &quot;duration&quot; should also be set if known.</param>
+    /// <param name="pkt">The packet containing the data to be written. If the packet is reference-counted, this function will take ownership of this reference and unreference it later when it sees fit. If the packet is not reference-counted, libavformat will make a copy. The returned packet will be blank (as if returned from av_packet_alloc()), even on error. This parameter can be NULL (at any time, not just at the end), to flush the interleaving queues. Packet&apos;s &quot;stream_index&quot; field must be set to the index of the corresponding stream in &quot;s-&gt;streams&quot;. The packet data must be followed by AV_INPUT_BUFFER_PADDING_SIZE bytes, as for decoder input; packets from libavcodec and from demuxers are. The timestamps ( &quot;pts&quot;, &quot;dts&quot;) must be set to correct values in the stream&apos;s timebase (unless the output format is flagged with the AVFMT_NOTIMESTAMPS flag, then they can be set to AV_NOPTS_VALUE). The dts for subsequent packets in one stream must be strictly increasing (unless the output format is flagged with the AVFMT_TS_NONSTRICT, then they merely have to be nondecreasing). &quot;duration&quot; should also be set if known.</param>
     public static int av_interleaved_write_frame(_AVFormatContext* @s, _AVPacket* @pkt) => vectors.av_interleaved_write_frame(@s, @pkt);
     
     /// <summary>Write an uncoded frame to an output media file.</summary>
@@ -1436,6 +1593,7 @@ public static unsafe partial class ffmpeg
     /// <param name="avcl">A pointer to an arbitrary struct of which the first field is a pointer to an AVClass struct or NULL if general log.</param>
     /// <param name="level">The importance level of the message expressed using a &quot;Logging Constant&quot;.</param>
     /// <param name="fmt">The format string (printf-compatible) that specifies how subsequent arguments are converted to output.</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static void av_log(void* @avcl, int @level, string @fmt) => vectors.av_log(@avcl, @level, @fmt);
     
     /// <summary>Send the specified message to the log if the level is less than or equal to the current av_log_level. By default, all logging messages are sent to stderr. This behavior can be altered by setting a different logging callback function.</summary>
@@ -1449,6 +1607,7 @@ public static unsafe partial class ffmpeg
     /// <param name="level">The importance level of the message expressed using a &quot;Logging Constant&quot;.</param>
     /// <param name="fmt">The format string (printf-compatible) that specifies how subsequent arguments are converted to output.</param>
     /// <param name="vl">The arguments referenced by the format string.</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static void av_log_default_callback(void* @avcl, int @level, string @fmt, byte* @vl) => vectors.av_log_default_callback(@avcl, @level, @fmt, @vl);
     
     /// <summary>Default logging callback</summary>
@@ -1462,6 +1621,7 @@ public static unsafe partial class ffmpeg
     /// <param name="line">buffer to receive the formatted line</param>
     /// <param name="line_size">size of the buffer</param>
     /// <param name="print_prefix">used to store whether the prefix must be printed; must point to a persistent integer initially set to 1</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static void av_log_format_line(void* @ptr, int @level, string @fmt, byte* @vl, byte* @line, int @line_size, int* @print_prefix) => vectors.av_log_format_line(@ptr, @level, @fmt, @vl, @line, @line_size, @print_prefix);
     
     /// <summary>Format a line of log the same way as the default callback.</summary>
@@ -1474,6 +1634,7 @@ public static unsafe partial class ffmpeg
     /// <param name="line">buffer to receive the formatted line; may be NULL if line_size is 0</param>
     /// <param name="line_size">size of the buffer; at most line_size-1 characters will be written to the buffer, plus one null terminator</param>
     /// <param name="print_prefix">used to store whether the prefix must be printed; must point to a persistent integer initially set to 1</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_log_format_line2(void* @ptr, int @level, string @fmt, byte* @vl, byte* @line, int @line_size, int* @print_prefix) => vectors.av_log_format_line2(@ptr, @level, @fmt, @vl, @line, @line_size, @print_prefix);
     
     /// <summary>Format a line of log the same way as the default callback.</summary>
@@ -1493,6 +1654,7 @@ public static unsafe partial class ffmpeg
     /// <param name="subsequent_level">importance level of the message expressed using a &quot;Logging Constant&quot; after the first occurrence.</param>
     /// <param name="state">a variable to keep trak of if a message has already been printed this must be initialized to 0 before the first use. The same state must not be accessed by 2 Threads simultaneously.</param>
     /// <param name="fmt">The format string (printf-compatible) that specifies how subsequent arguments are converted to output.</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static void av_log_once(void* @avcl, int @initial_level, int @subsequent_level, int* @state, string @fmt) => vectors.av_log_once(@avcl, @initial_level, @subsequent_level, @state, @fmt);
     
     /// <summary>Send the specified message to the log once with the initial_level and then with the subsequent_level. By default, all logging messages are sent to stderr. This behavior can be altered by setting a different logging callback function.</summary>
@@ -1543,6 +1705,7 @@ public static unsafe partial class ffmpeg
     /// <summary>Return a positive value if the given filename has one of the given extensions, 0 otherwise.</summary>
     /// <param name="filename">file name to check against the given extensions</param>
     /// <param name="extensions">a comma-separated list of filename extensions</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_match_ext(string @filename, string @extensions) => vectors.av_match_ext(@filename, @extensions);
     
     /// <summary>Return a positive value if the given filename has one of the given extensions, 0 otherwise.</summary>
@@ -1606,6 +1769,7 @@ public static unsafe partial class ffmpeg
     /// <param name="src">Object to copy into</param>
     public static int av_opt_copy(void* @dest, void* @src) => vectors.av_opt_copy(@dest, @src);
     
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_eval_double(void* @obj, _AVOption* @o, string @val, double* @double_out) => vectors.av_opt_eval_double(@obj, @o, @val, @double_out);
     
     public static int av_opt_eval_double(void* @obj, _AVOption* @o, byte* @val, double* @double_out) => vectors.av_opt_eval_double_str(@obj, @o, @val, @double_out);
@@ -1614,6 +1778,7 @@ public static unsafe partial class ffmpeg
     /// <param name="obj">a struct whose first element is a pointer to AVClass.</param>
     /// <param name="o">an option for which the string is to be evaluated.</param>
     /// <param name="val">string to be evaluated.</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_eval_flags(void* @obj, _AVOption* @o, string @val, int* @flags_out) => vectors.av_opt_eval_flags(@obj, @o, @val, @flags_out);
     
     /// <summary>@{ This group of functions can be used to evaluate option strings and get numbers out of them. They do the same thing as av_opt_set(), except the result is written into the caller-supplied pointer.</summary>
@@ -1622,22 +1787,27 @@ public static unsafe partial class ffmpeg
     /// <param name="val">string to be evaluated.</param>
     public static int av_opt_eval_flags(void* @obj, _AVOption* @o, byte* @val, int* @flags_out) => vectors.av_opt_eval_flags_str(@obj, @o, @val, @flags_out);
     
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_eval_float(void* @obj, _AVOption* @o, string @val, float* @float_out) => vectors.av_opt_eval_float(@obj, @o, @val, @float_out);
     
     public static int av_opt_eval_float(void* @obj, _AVOption* @o, byte* @val, float* @float_out) => vectors.av_opt_eval_float_str(@obj, @o, @val, @float_out);
     
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_eval_int(void* @obj, _AVOption* @o, string @val, int* @int_out) => vectors.av_opt_eval_int(@obj, @o, @val, @int_out);
     
     public static int av_opt_eval_int(void* @obj, _AVOption* @o, byte* @val, int* @int_out) => vectors.av_opt_eval_int_str(@obj, @o, @val, @int_out);
     
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_eval_int64(void* @obj, _AVOption* @o, string @val, long* @int64_out) => vectors.av_opt_eval_int64(@obj, @o, @val, @int64_out);
     
     public static int av_opt_eval_int64(void* @obj, _AVOption* @o, byte* @val, long* @int64_out) => vectors.av_opt_eval_int64_str(@obj, @o, @val, @int64_out);
     
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_eval_q(void* @obj, _AVOption* @o, string @val, _AVRational* @q_out) => vectors.av_opt_eval_q(@obj, @o, @val, @q_out);
     
     public static int av_opt_eval_q(void* @obj, _AVOption* @o, byte* @val, _AVRational* @q_out) => vectors.av_opt_eval_q_str(@obj, @o, @val, @q_out);
     
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_eval_uint(void* @obj, _AVOption* @o, string @val, uint* @uint_out) => vectors.av_opt_eval_uint(@obj, @o, @val, @uint_out);
     
     public static int av_opt_eval_uint(void* @obj, _AVOption* @o, byte* @val, uint* @uint_out) => vectors.av_opt_eval_uint_str(@obj, @o, @val, @uint_out);
@@ -1648,6 +1818,7 @@ public static unsafe partial class ffmpeg
     /// <param name="unit">When searching for named constants, name of the unit it belongs to.</param>
     /// <param name="opt_flags">Find only options with all the specified flags set (AV_OPT_FLAG).</param>
     /// <param name="search_flags">A combination of AV_OPT_SEARCH_*.</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static _AVOption* av_opt_find(void* @obj, string @name, string @unit, int @opt_flags, int @search_flags) => vectors.av_opt_find(@obj, @name, @unit, @opt_flags, @search_flags);
     
     /// <summary>Look for an option in an object. Consider only options which have all the specified flags set.</summary>
@@ -1665,6 +1836,7 @@ public static unsafe partial class ffmpeg
     /// <param name="opt_flags">Find only options with all the specified flags set (AV_OPT_FLAG).</param>
     /// <param name="search_flags">A combination of AV_OPT_SEARCH_*.</param>
     /// <param name="target_obj">if non-NULL, an object to which the option belongs will be written here. It may be different from obj if AV_OPT_SEARCH_CHILDREN is present in search_flags. This parameter is ignored if search_flags contain AV_OPT_SEARCH_FAKE_OBJ.</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static _AVOption* av_opt_find2(void* @obj, string @name, string @unit, int @opt_flags, int @search_flags, void** @target_obj) => vectors.av_opt_find2(@obj, @name, @unit, @opt_flags, @search_flags, @target_obj);
     
     /// <summary>Look for an option in an object. Consider only options which have all the specified flags set.</summary>
@@ -1679,6 +1851,7 @@ public static unsafe partial class ffmpeg
     /// <summary>Check whether a particular flag is set in a flags field.</summary>
     /// <param name="field_name">the name of the flag field option</param>
     /// <param name="flag_name">the name of the flag to check</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_flag_is_set(void* @obj, string @field_name, string @flag_name) => vectors.av_opt_flag_is_set(@obj, @field_name, @flag_name);
     
     /// <summary>Check whether a particular flag is set in a flags field.</summary>
@@ -1697,6 +1870,7 @@ public static unsafe partial class ffmpeg
     /// <param name="name">name of the option to get.</param>
     /// <param name="search_flags">flags passed to av_opt_find2. I.e. if AV_OPT_SEARCH_CHILDREN is passed here, then the option may be found in a child of obj.</param>
     /// <param name="out_val">value of the option will be written here</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_get(void* @obj, string @name, int @search_flags, byte** @out_val) => vectors.av_opt_get(@obj, @name, @search_flags, @out_val);
     
     /// <summary>@{ Those functions get a value of the option with the given name from an object.</summary>
@@ -1711,6 +1885,7 @@ public static unsafe partial class ffmpeg
     /// <param name="nb_elems">number of array elements to retrieve; start_elem+nb_elems must not be larger than array size as returned by av_opt_get_array_size()</param>
     /// <param name="out_type">Option type corresponding to the desired output.</param>
     /// <param name="out_val">Array with nb_elems members into which the output will be written. The array type must match the underlying C type as documented for out_type, and be zeroed on entry to this function.</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_get_array(void* @obj, string @name, int @search_flags, uint @start_elem, uint @nb_elems, _AVOptionType @out_type, void* @out_val) => vectors.av_opt_get_array(@obj, @name, @search_flags, @start_elem, @nb_elems, @out_type, @out_val);
     
     /// <summary>For an array-type option, retrieve the values of one or more array elements.</summary>
@@ -1721,31 +1896,37 @@ public static unsafe partial class ffmpeg
     public static int av_opt_get_array(void* @obj, byte* @name, int @search_flags, uint @start_elem, uint @nb_elems, _AVOptionType @out_type, void* @out_val) => vectors.av_opt_get_array_str(@obj, @name, @search_flags, @start_elem, @nb_elems, @out_type, @out_val);
     
     /// <summary>For an array-type option, get the number of elements in the array.</summary>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_get_array_size(void* @obj, string @name, int @search_flags, uint* @out_val) => vectors.av_opt_get_array_size(@obj, @name, @search_flags, @out_val);
     
     /// <summary>For an array-type option, get the number of elements in the array.</summary>
     public static int av_opt_get_array_size(void* @obj, byte* @name, int @search_flags, uint* @out_val) => vectors.av_opt_get_array_size_str(@obj, @name, @search_flags, @out_val);
     
     /// <param name="layout">The returned layout is a copy of the actual value and must be freed with av_channel_layout_uninit() by the caller</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_get_chlayout(void* @obj, string @name, int @search_flags, _AVChannelLayout* @layout) => vectors.av_opt_get_chlayout(@obj, @name, @search_flags, @layout);
     
     /// <param name="layout">The returned layout is a copy of the actual value and must be freed with av_channel_layout_uninit() by the caller</param>
     public static int av_opt_get_chlayout(void* @obj, byte* @name, int @search_flags, _AVChannelLayout* @layout) => vectors.av_opt_get_chlayout_str(@obj, @name, @search_flags, @layout);
     
     /// <param name="out_val">The returned dictionary is a copy of the actual value and must be freed with av_dict_free() by the caller</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_get_dict_val(void* @obj, string @name, int @search_flags, _AVDictionary** @out_val) => vectors.av_opt_get_dict_val(@obj, @name, @search_flags, @out_val);
     
     /// <param name="out_val">The returned dictionary is a copy of the actual value and must be freed with av_dict_free() by the caller</param>
     public static int av_opt_get_dict_val(void* @obj, byte* @name, int @search_flags, _AVDictionary** @out_val) => vectors.av_opt_get_dict_val_str(@obj, @name, @search_flags, @out_val);
     
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_get_double(void* @obj, string @name, int @search_flags, double* @out_val) => vectors.av_opt_get_double(@obj, @name, @search_flags, @out_val);
     
     public static int av_opt_get_double(void* @obj, byte* @name, int @search_flags, double* @out_val) => vectors.av_opt_get_double_str(@obj, @name, @search_flags, @out_val);
     
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_get_image_size(void* @obj, string @name, int @search_flags, int* @w_out, int* @h_out) => vectors.av_opt_get_image_size(@obj, @name, @search_flags, @w_out, @h_out);
     
     public static int av_opt_get_image_size(void* @obj, byte* @name, int @search_flags, int* @w_out, int* @h_out) => vectors.av_opt_get_image_size_str(@obj, @name, @search_flags, @w_out, @h_out);
     
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_get_int(void* @obj, string @name, int @search_flags, long* @out_val) => vectors.av_opt_get_int(@obj, @name, @search_flags, @out_val);
     
     public static int av_opt_get_int(void* @obj, byte* @name, int @search_flags, long* @out_val) => vectors.av_opt_get_int_str(@obj, @name, @search_flags, @out_val);
@@ -1757,6 +1938,7 @@ public static unsafe partial class ffmpeg
     /// <param name="flags">flags; see the AV_OPT_FLAG_* values below</param>
     /// <param name="rkey">parsed key; must be freed using av_free()</param>
     /// <param name="rval">parsed value; must be freed using av_free()</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_get_key_value(byte** @ropts, string @key_val_sep, string @pairs_sep, uint @flags, byte** @rkey, byte** @rval) => vectors.av_opt_get_key_value(@ropts, @key_val_sep, @pairs_sep, @flags, @rkey, @rval);
     
     /// <summary>Extract a key-value pair from the beginning of a string.</summary>
@@ -1768,18 +1950,22 @@ public static unsafe partial class ffmpeg
     /// <param name="rval">parsed value; must be freed using av_free()</param>
     public static int av_opt_get_key_value(byte** @ropts, byte* @key_val_sep, byte* @pairs_sep, uint @flags, byte** @rkey, byte** @rval) => vectors.av_opt_get_key_value_str(@ropts, @key_val_sep, @pairs_sep, @flags, @rkey, @rval);
     
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_get_pixel_fmt(void* @obj, string @name, int @search_flags, _AVPixelFormat* @out_fmt) => vectors.av_opt_get_pixel_fmt(@obj, @name, @search_flags, @out_fmt);
     
     public static int av_opt_get_pixel_fmt(void* @obj, byte* @name, int @search_flags, _AVPixelFormat* @out_fmt) => vectors.av_opt_get_pixel_fmt_str(@obj, @name, @search_flags, @out_fmt);
     
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_get_q(void* @obj, string @name, int @search_flags, _AVRational* @out_val) => vectors.av_opt_get_q(@obj, @name, @search_flags, @out_val);
     
     public static int av_opt_get_q(void* @obj, byte* @name, int @search_flags, _AVRational* @out_val) => vectors.av_opt_get_q_str(@obj, @name, @search_flags, @out_val);
     
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_get_sample_fmt(void* @obj, string @name, int @search_flags, _AVSampleFormat* @out_fmt) => vectors.av_opt_get_sample_fmt(@obj, @name, @search_flags, @out_fmt);
     
     public static int av_opt_get_sample_fmt(void* @obj, byte* @name, int @search_flags, _AVSampleFormat* @out_fmt) => vectors.av_opt_get_sample_fmt_str(@obj, @name, @search_flags, @out_fmt);
     
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_get_video_rate(void* @obj, string @name, int @search_flags, _AVRational* @out_val) => vectors.av_opt_get_video_rate(@obj, @name, @search_flags, @out_val);
     
     public static int av_opt_get_video_rate(void* @obj, byte* @name, int @search_flags, _AVRational* @out_val) => vectors.av_opt_get_video_rate_str(@obj, @name, @search_flags, @out_val);
@@ -1793,6 +1979,7 @@ public static unsafe partial class ffmpeg
     /// <param name="obj">AVClass object to check option on</param>
     /// <param name="name">option name</param>
     /// <param name="search_flags">combination of AV_OPT_SEARCH_*</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_is_set_to_default_by_name(void* @obj, string @name, int @search_flags) => vectors.av_opt_is_set_to_default_by_name(@obj, @name, @search_flags);
     
     /// <summary>Check if given option is set to its default value.</summary>
@@ -1808,6 +1995,7 @@ public static unsafe partial class ffmpeg
     
     /// <summary>Get a list of allowed ranges for the given option.</summary>
     /// <param name="flags">is a bitmask of flags, undefined flags should not be set and should be ignored AV_OPT_SEARCH_FAKE_OBJ indicates that the obj is a double pointer to a AVClass instead of a full instance AV_OPT_MULTI_COMPONENT_RANGE indicates that function may return more than one component,</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_query_ranges(_AVOptionRanges** @p0, void* @obj, string @key, int @flags) => vectors.av_opt_query_ranges(@p0, @obj, @key, @flags);
     
     /// <summary>Get a list of allowed ranges for the given option.</summary>
@@ -1816,6 +2004,7 @@ public static unsafe partial class ffmpeg
     
     /// <summary>Get a default list of allowed ranges for the given option.</summary>
     /// <param name="flags">is a bitmask of flags, undefined flags should not be set and should be ignored AV_OPT_SEARCH_FAKE_OBJ indicates that the obj is a double pointer to a AVClass instead of a full instance AV_OPT_MULTI_COMPONENT_RANGE indicates that function may return more than one component,</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_query_ranges_default(_AVOptionRanges** @p0, void* @obj, string @key, int @flags) => vectors.av_opt_query_ranges_default(@p0, @obj, @key, @flags);
     
     /// <summary>Get a default list of allowed ranges for the given option.</summary>
@@ -1832,14 +2021,15 @@ public static unsafe partial class ffmpeg
     public static int av_opt_serialize(void* @obj, int @opt_flags, int @flags, byte** @buffer, byte @key_val_sep, byte @pairs_sep) => vectors.av_opt_serialize(@obj, @opt_flags, @flags, @buffer, @key_val_sep, @pairs_sep);
     
     /// <summary>@{ Those functions set the field of obj with the given name to value.</summary>
-    /// <param name="obj">A struct whose first element is a pointer to an AVClass.</param>
+    /// <param name="obj">A struct whose first element is a pointer to an AVClass. Alternatively a double pointer to an AVClass, if AV_OPT_SEARCH_FAKE_OBJ search flag is set.</param>
     /// <param name="name">the name of the field to set</param>
     /// <param name="val">The value to set. In case of av_opt_set() if the field is not of a string type, then the given string is parsed. SI postfixes and some named scalars are supported. If the field is of a numeric type, it has to be a numeric or named scalar. Behavior with more than one scalar and +- infix operators is undefined. If the field is of a flags type, it has to be a sequence of numeric scalars or named flags separated by &apos;+&apos; or &apos;-&apos;. Prefixing a flag with &apos;+&apos; causes it to be set without affecting the other flags; similarly, &apos;-&apos; unsets a flag. If the field is of a dictionary type, it has to be a &apos;:&apos; separated list of key=value parameters. Values containing &apos;:&apos; special characters must be escaped.</param>
     /// <param name="search_flags">flags passed to av_opt_find2. I.e. if AV_OPT_SEARCH_CHILDREN is passed here, then the option may be set on a child of obj.</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_set(void* @obj, string @name, string @val, int @search_flags) => vectors.av_opt_set(@obj, @name, @val, @search_flags);
     
     /// <summary>@{ Those functions set the field of obj with the given name to value.</summary>
-    /// <param name="obj">A struct whose first element is a pointer to an AVClass.</param>
+    /// <param name="obj">A struct whose first element is a pointer to an AVClass. Alternatively a double pointer to an AVClass, if AV_OPT_SEARCH_FAKE_OBJ search flag is set.</param>
     /// <param name="name">the name of the field to set</param>
     /// <param name="val">The value to set. In case of av_opt_set() if the field is not of a string type, then the given string is parsed. SI postfixes and some named scalars are supported. If the field is of a numeric type, it has to be a numeric or named scalar. Behavior with more than one scalar and +- infix operators is undefined. If the field is of a flags type, it has to be a sequence of numeric scalars or named flags separated by &apos;+&apos; or &apos;-&apos;. Prefixing a flag with &apos;+&apos; causes it to be set without affecting the other flags; similarly, &apos;-&apos; unsets a flag. If the field is of a dictionary type, it has to be a &apos;:&apos; separated list of key=value parameters. Values containing &apos;:&apos; special characters must be escaped.</param>
     /// <param name="search_flags">flags passed to av_opt_find2. I.e. if AV_OPT_SEARCH_CHILDREN is passed here, then the option may be set on a child of obj.</param>
@@ -1850,6 +2040,7 @@ public static unsafe partial class ffmpeg
     /// <param name="nb_elems">number of array elements to modify; when val is NULL, start_elem+nb_elems must not be larger than array size as returned by av_opt_get_array_size()</param>
     /// <param name="val_type">Option type corresponding to the type of val, ignored when val is NULL.</param>
     /// <param name="val">Array with nb_elems elements or NULL.</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_set_array(void* @obj, string @name, int @search_flags, uint @start_elem, uint @nb_elems, _AVOptionType @val_type, void* @val) => vectors.av_opt_set_array(@obj, @name, @search_flags, @start_elem, @nb_elems, @val_type, @val);
     
     /// <summary>Add, replace, or remove elements for an array option. Which of these operations is performed depends on the values of val and search_flags.</summary>
@@ -1859,10 +2050,12 @@ public static unsafe partial class ffmpeg
     /// <param name="val">Array with nb_elems elements or NULL.</param>
     public static int av_opt_set_array(void* @obj, byte* @name, int @search_flags, uint @start_elem, uint @nb_elems, _AVOptionType @val_type, void* @val) => vectors.av_opt_set_array_str(@obj, @name, @search_flags, @start_elem, @nb_elems, @val_type, @val);
     
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_set_bin(void* @obj, string @name, byte* @val, int @size, int @search_flags) => vectors.av_opt_set_bin(@obj, @name, @val, @size, @search_flags);
     
     public static int av_opt_set_bin(void* @obj, byte* @name, byte* @val, int @size, int @search_flags) => vectors.av_opt_set_bin_str(@obj, @name, @val, @size, @search_flags);
     
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_set_chlayout(void* @obj, string @name, _AVChannelLayout* @layout, int @search_flags) => vectors.av_opt_set_chlayout(@obj, @name, @layout, @search_flags);
     
     public static int av_opt_set_chlayout(void* @obj, byte* @name, _AVChannelLayout* @layout, int @search_flags) => vectors.av_opt_set_chlayout_str(@obj, @name, @layout, @search_flags);
@@ -1882,6 +2075,7 @@ public static unsafe partial class ffmpeg
     /// <param name="options">options to process. This dictionary will be freed and replaced by a new one containing all options not found in obj. Of course this new dictionary needs to be freed by caller with av_dict_free().</param>
     public static int av_opt_set_dict(void* @obj, _AVDictionary** @options) => vectors.av_opt_set_dict(@obj, @options);
     
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_set_dict_val(void* @obj, string @name, _AVDictionary* @val, int @search_flags) => vectors.av_opt_set_dict_val(@obj, @name, @val, @search_flags);
     
     public static int av_opt_set_dict_val(void* @obj, byte* @name, _AVDictionary* @val, int @search_flags) => vectors.av_opt_set_dict_val_str(@obj, @name, @val, @search_flags);
@@ -1892,6 +2086,7 @@ public static unsafe partial class ffmpeg
     /// <param name="search_flags">A combination of AV_OPT_SEARCH_*.</param>
     public static int av_opt_set_dict2(void* @obj, _AVDictionary** @options, int @search_flags) => vectors.av_opt_set_dict2(@obj, @options, @search_flags);
     
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_set_double(void* @obj, string @name, double @val, int @search_flags) => vectors.av_opt_set_double(@obj, @name, @val, @search_flags);
     
     public static int av_opt_set_double(void* @obj, byte* @name, double @val, int @search_flags) => vectors.av_opt_set_double_str(@obj, @name, @val, @search_flags);
@@ -1902,6 +2097,7 @@ public static unsafe partial class ffmpeg
     /// <param name="shorthand">a NULL-terminated array of options names for shorthand notation: if the first field in opts has no key part, the key is taken from the first element of shorthand; then again for the second, etc., until either opts is finished, shorthand is finished or a named option is found; after that, all options must be named</param>
     /// <param name="key_val_sep">a 0-terminated list of characters used to separate key from value, for example &apos;=&apos;</param>
     /// <param name="pairs_sep">a 0-terminated list of characters used to separate two pairs from each other, for example &apos;:&apos; or &apos;,&apos;</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_set_from_string(void* @ctx, string @opts, byte** @shorthand, string @key_val_sep, string @pairs_sep) => vectors.av_opt_set_from_string(@ctx, @opts, @shorthand, @key_val_sep, @pairs_sep);
     
     /// <summary>Parse the key-value pairs list in opts. For each key=value pair found, set the value of the corresponding option in ctx.</summary>
@@ -1912,26 +2108,32 @@ public static unsafe partial class ffmpeg
     /// <param name="pairs_sep">a 0-terminated list of characters used to separate two pairs from each other, for example &apos;:&apos; or &apos;,&apos;</param>
     public static int av_opt_set_from_string(void* @ctx, byte* @opts, byte** @shorthand, byte* @key_val_sep, byte* @pairs_sep) => vectors.av_opt_set_from_string_str(@ctx, @opts, @shorthand, @key_val_sep, @pairs_sep);
     
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_set_image_size(void* @obj, string @name, int @w, int @h, int @search_flags) => vectors.av_opt_set_image_size(@obj, @name, @w, @h, @search_flags);
     
     public static int av_opt_set_image_size(void* @obj, byte* @name, int @w, int @h, int @search_flags) => vectors.av_opt_set_image_size_str(@obj, @name, @w, @h, @search_flags);
     
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_set_int(void* @obj, string @name, long @val, int @search_flags) => vectors.av_opt_set_int(@obj, @name, @val, @search_flags);
     
     public static int av_opt_set_int(void* @obj, byte* @name, long @val, int @search_flags) => vectors.av_opt_set_int_str(@obj, @name, @val, @search_flags);
     
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_set_pixel_fmt(void* @obj, string @name, _AVPixelFormat @fmt, int @search_flags) => vectors.av_opt_set_pixel_fmt(@obj, @name, @fmt, @search_flags);
     
     public static int av_opt_set_pixel_fmt(void* @obj, byte* @name, _AVPixelFormat @fmt, int @search_flags) => vectors.av_opt_set_pixel_fmt_str(@obj, @name, @fmt, @search_flags);
     
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_set_q(void* @obj, string @name, _AVRational @val, int @search_flags) => vectors.av_opt_set_q(@obj, @name, @val, @search_flags);
     
     public static int av_opt_set_q(void* @obj, byte* @name, _AVRational @val, int @search_flags) => vectors.av_opt_set_q_str(@obj, @name, @val, @search_flags);
     
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_set_sample_fmt(void* @obj, string @name, _AVSampleFormat @fmt, int @search_flags) => vectors.av_opt_set_sample_fmt(@obj, @name, @fmt, @search_flags);
     
     public static int av_opt_set_sample_fmt(void* @obj, byte* @name, _AVSampleFormat @fmt, int @search_flags) => vectors.av_opt_set_sample_fmt_str(@obj, @name, @fmt, @search_flags);
     
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_opt_set_video_rate(void* @obj, string @name, _AVRational @val, int @search_flags) => vectors.av_opt_set_video_rate(@obj, @name, @val, @search_flags);
     
     public static int av_opt_set_video_rate(void* @obj, byte* @name, _AVRational @val, int @search_flags) => vectors.av_opt_set_video_rate_str(@obj, @name, @val, @search_flags);
@@ -2080,6 +2282,7 @@ public static unsafe partial class ffmpeg
     public static void av_packet_unref(_AVPacket* @pkt) => vectors.av_packet_unref(@pkt);
     
     /// <summary>Parse CPU caps from a string and update the given AV_CPU_* flags based on that.</summary>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_parse_cpu_caps(uint* @flags, string @s) => vectors.av_parse_cpu_caps(@flags, @s);
     
     /// <summary>Parse CPU caps from a string and update the given AV_CPU_* flags based on that.</summary>
@@ -2099,7 +2302,7 @@ public static unsafe partial class ffmpeg
     /// <param name="poutbuf">set to pointer to parsed buffer or NULL if not yet finished.</param>
     /// <param name="poutbuf_size">set to size of parsed buffer or zero if not yet finished.</param>
     /// <param name="buf">input buffer.</param>
-    /// <param name="buf_size">buffer size in bytes without the padding. I.e. the full buffer size is assumed to be buf_size + AV_INPUT_BUFFER_PADDING_SIZE. To signal EOF, this should be 0 (so that the last frame can be output).</param>
+    /// <param name="buf_size">buffer size in bytes without the padding. I.e. the full buffer size is assumed to be buf_size + AV_INPUT_BUFFER_PADDING_SIZE. To signal EOF, this should be 0 (so that the last frame can be output). After EOF has been signaled, only further calls with buf_size 0 are allowed; to parse new data, close the parser and allocate a new one.</param>
     /// <param name="pts">input presentation timestamp.</param>
     /// <param name="dts">input decoding timestamp.</param>
     /// <param name="pos">input byte position in stream.</param>
@@ -2144,6 +2347,7 @@ public static unsafe partial class ffmpeg
     public static void av_pkt_dump2(__iobuf* @f, _AVPacket* @pkt, int @dump_payload, _AVStream* @st) => vectors.av_pkt_dump2(@f, @pkt, @dump_payload, @st);
     
     /// <summary>Like av_probe_input_buffer2() but returns 0 on success</summary>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_probe_input_buffer(_AVIOContext* @pb, _AVInputFormat** @fmt, string @url, void* @logctx, uint @offset, uint @max_probe_size) => vectors.av_probe_input_buffer(@pb, @fmt, @url, @logctx, @offset, @max_probe_size);
     
     /// <summary>Like av_probe_input_buffer2() but returns 0 on success</summary>
@@ -2156,6 +2360,7 @@ public static unsafe partial class ffmpeg
     /// <param name="logctx">the log context</param>
     /// <param name="offset">the offset within the bytestream to probe from</param>
     /// <param name="max_probe_size">the maximum probe buffer size (zero for default)</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_probe_input_buffer2(_AVIOContext* @pb, _AVInputFormat** @fmt, string @url, void* @logctx, uint @offset, uint @max_probe_size) => vectors.av_probe_input_buffer2(@pb, @fmt, @url, @logctx, @offset, @max_probe_size);
     
     /// <summary>Probe a bytestream to determine the input format. Each time a probe returns with a score that is too low, the probe buffer size is increased and another attempt is made. When the maximum probe size is reached, the input format with the highest score is returned.</summary>
@@ -2348,6 +2553,7 @@ public static unsafe partial class ffmpeg
     /// <param name="opts">options string to parse, may be NULL</param>
     /// <param name="key_val_sep">a 0-terminated list of characters used to separate key from value</param>
     /// <param name="pairs_sep">a 0-terminated list of characters used to separate two pairs from each other</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_set_options_string(void* @ctx, string @opts, string @key_val_sep, string @pairs_sep) => vectors.av_set_options_string(@ctx, @opts, @key_val_sep, @pairs_sep);
     
     /// <summary>Parse the key/value pairs list in opts. For each key/value pair found, stores the value in the field in ctx that is named like the key. ctx must be an AVClass context, storing is done using AVOptions.</summary>
@@ -2379,6 +2585,7 @@ public static unsafe partial class ffmpeg
     
     /// <summary>Get the AVStereo3DType form a human-readable name.</summary>
     /// <param name="name">The input string.</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_stereo3d_from_name(string @name) => vectors.av_stereo3d_from_name(@name);
     
     /// <summary>Get the AVStereo3DType form a human-readable name.</summary>
@@ -2387,6 +2594,7 @@ public static unsafe partial class ffmpeg
     
     /// <summary>Get the AVStereo3DPrimaryEye form a human-readable name.</summary>
     /// <param name="name">The input string.</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_stereo3d_primary_eye_from_name(string @name) => vectors.av_stereo3d_primary_eye_from_name(@name);
     
     /// <summary>Get the AVStereo3DPrimaryEye form a human-readable name.</summary>
@@ -2402,6 +2610,7 @@ public static unsafe partial class ffmpeg
     
     /// <summary>Get the AVStereo3DView form a human-readable name.</summary>
     /// <param name="name">The input string.</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_stereo3d_view_from_name(string @name) => vectors.av_stereo3d_view_from_name(@name);
     
     /// <summary>Get the AVStereo3DView form a human-readable name.</summary>
@@ -2413,6 +2622,7 @@ public static unsafe partial class ffmpeg
     
     /// <summary>Duplicate a string.</summary>
     /// <param name="s">String to be duplicated</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static byte* av_strdup(string @s) => vectors.av_strdup(@s);
     
     /// <summary>Duplicate a string.</summary>
@@ -2436,6 +2646,7 @@ public static unsafe partial class ffmpeg
     /// <summary>Duplicate a substring of a string.</summary>
     /// <param name="s">String to be duplicated</param>
     /// <param name="len">Maximum length of the resulting string (not counting the terminating byte)</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static byte* av_strndup(string @s, ulong @len) => vectors.av_strndup(@s, @len);
     
     /// <summary>Duplicate a substring of a string.</summary>
@@ -2494,6 +2705,7 @@ public static unsafe partial class ffmpeg
     /// <param name="rate">frame rate in rational form</param>
     /// <param name="str">timecode string which will determine the frame start</param>
     /// <param name="log_ctx">a pointer to an arbitrary struct of which the first field is a pointer to an AVClass struct (used for av_log).</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int av_timecode_init_from_string(_AVTimecode* @tc, _AVRational @rate, string @str, void* @log_ctx) => vectors.av_timecode_init_from_string(@tc, @rate, @str, @log_ctx);
     
     /// <summary>Parse timecode representation (hh:mm:ss[:;.]ff).</summary>
@@ -2561,6 +2773,7 @@ public static unsafe partial class ffmpeg
     /// <param name="path">the buffer for the path</param>
     /// <param name="path_size">the size of the path buffer</param>
     /// <param name="url">the URL to split</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static void av_url_split(byte* @proto, int @proto_size, byte* @authorization, int @authorization_size, byte* @hostname, int @hostname_size, int* @port_ptr, byte* @path, int @path_size, string @url) => vectors.av_url_split(@proto, @proto_size, @authorization, @authorization_size, @hostname, @hostname_size, @port_ptr, @path, @path_size, @url);
     
     /// <summary>Split a URL string into components.</summary>
@@ -2600,6 +2813,7 @@ public static unsafe partial class ffmpeg
     /// <param name="level">The importance level of the message expressed using a &quot;Logging Constant&quot;.</param>
     /// <param name="fmt">The format string (printf-compatible) that specifies how subsequent arguments are converted to output.</param>
     /// <param name="vl">The arguments referenced by the format string.</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static void av_vlog(void* @avcl, int @level, string @fmt, byte* @vl) => vectors.av_vlog(@avcl, @level, @fmt, @vl);
     
     /// <summary>Send the specified message to the log if the level is less than or equal to the current av_log_level. By default, all logging messages are sent to stderr. This behavior can be altered by setting a different logging callback function.</summary>
@@ -2611,7 +2825,7 @@ public static unsafe partial class ffmpeg
     
     /// <summary>Write a packet to an output media file.</summary>
     /// <param name="s">media file handle</param>
-    /// <param name="pkt">The packet containing the data to be written. Note that unlike av_interleaved_write_frame(), this function does not take ownership of the packet passed to it (though some muxers may make an internal reference to the input packet). This parameter can be NULL (at any time, not just at the end), in order to immediately flush data buffered within the muxer, for muxers that buffer up data internally before writing it to the output. Packet&apos;s &quot;stream_index&quot; field must be set to the index of the corresponding stream in &quot;s-&gt;streams&quot;. The timestamps ( &quot;pts&quot;, &quot;dts&quot;) must be set to correct values in the stream&apos;s timebase (unless the output format is flagged with the AVFMT_NOTIMESTAMPS flag, then they can be set to AV_NOPTS_VALUE). The dts for subsequent packets passed to this function must be strictly increasing when compared in their respective timebases (unless the output format is flagged with the AVFMT_TS_NONSTRICT, then they merely have to be nondecreasing). &quot;duration&quot;) should also be set if known.</param>
+    /// <param name="pkt">The packet containing the data to be written. Note that unlike av_interleaved_write_frame(), this function does not take ownership of the packet passed to it (though some muxers may make an internal reference to the input packet). This parameter can be NULL (at any time, not just at the end), in order to immediately flush data buffered within the muxer, for muxers that buffer up data internally before writing it to the output. Packet&apos;s &quot;stream_index&quot; field must be set to the index of the corresponding stream in &quot;s-&gt;streams&quot;. The packet data must be followed by AV_INPUT_BUFFER_PADDING_SIZE bytes, as for decoder input; packets from libavcodec and from demuxers are. The timestamps ( &quot;pts&quot;, &quot;dts&quot;) must be set to correct values in the stream&apos;s timebase (unless the output format is flagged with the AVFMT_NOTIMESTAMPS flag, then they can be set to AV_NOPTS_VALUE). The dts for subsequent packets passed to this function must be strictly increasing when compared in their respective timebases (unless the output format is flagged with the AVFMT_TS_NONSTRICT, then they merely have to be nondecreasing). &quot;duration&quot;) should also be set if known.</param>
     public static int av_write_frame(_AVFormatContext* @s, _AVPacket* @pkt) => vectors.av_write_frame(@s, @pkt);
     
     public static void av_write_image_line(ushort* @src, ref byte_ptr4 @data, in int4 @linesize, _AVPixFmtDescriptor* @desc, int @x, int @y, int @c, int @w) => vectors.av_write_image_line(@src, ref @data, @linesize, @desc, @x, @y, @c, @w);
@@ -2678,6 +2892,7 @@ public static unsafe partial class ffmpeg
     public static _AVCodecDescriptor* avcodec_descriptor_get(_AVCodecID @id) => vectors.avcodec_descriptor_get(@id);
     
     /// <summary>Returns codec descriptor with the given name or NULL if no such descriptor exists.</summary>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static _AVCodecDescriptor* avcodec_descriptor_get_by_name(string @name) => vectors.avcodec_descriptor_get_by_name(@name);
     
     /// <summary>Returns codec descriptor with the given name or NULL if no such descriptor exists.</summary>
@@ -2686,6 +2901,11 @@ public static unsafe partial class ffmpeg
     /// <summary>Iterate over all codec descriptors known to libavcodec.</summary>
     /// <param name="prev">previous descriptor. NULL to get the first descriptor.</param>
     public static _AVCodecDescriptor* avcodec_descriptor_next(_AVCodecDescriptor* @prev) => vectors.avcodec_descriptor_next(@prev);
+    
+    /// <summary>Try to reconfigure the encoder with the provided dictionary. May only be used if a codec with AV_CODEC_CAP_ENCODER_RECONF has been opened.</summary>
+    /// <param name="avctx">The context to reconfigure.</param>
+    /// <param name="options">A dictionary filled with AVCodecContext and codec-private options, which are set on top of the options already set in avctx. Can&apos;t be NULL.</param>
+    public static int avcodec_encode_reconfigure(_AVCodecContext* @avctx, _AVDictionary** @options) => vectors.avcodec_encode_reconfigure(@avctx, @options);
     
     /// <summary>@{</summary>
     public static int avcodec_encode_subtitle(_AVCodecContext* @avctx, byte* @buf, int @buf_size, _AVSubtitle* @sub) => vectors.avcodec_encode_subtitle(@avctx, @buf, @buf_size, @sub);
@@ -2712,6 +2932,7 @@ public static unsafe partial class ffmpeg
     
     /// <summary>Find a registered decoder with the specified name.</summary>
     /// <param name="name">name of the requested decoder</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static _AVCodec* avcodec_find_decoder_by_name(string @name) => vectors.avcodec_find_decoder_by_name(@name);
     
     /// <summary>Find a registered decoder with the specified name.</summary>
@@ -2724,6 +2945,7 @@ public static unsafe partial class ffmpeg
     
     /// <summary>Find a registered encoder with the specified name.</summary>
     /// <param name="name">name of the requested encoder</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static _AVCodec* avcodec_find_encoder_by_name(string @name) => vectors.avcodec_find_encoder_by_name(@name);
     
     /// <summary>Find a registered encoder with the specified name.</summary>
@@ -2866,6 +3088,7 @@ public static unsafe partial class ffmpeg
     /// <param name="device_name">device name. May be NULL if device format is set.</param>
     /// <param name="device_options">An AVDictionary filled with device-private options. May be NULL. The same options must be passed later to avformat_write_header() for output devices or avformat_open_input() for input devices, or at any other place that affects device-private options.</param>
     /// <param name="device_list">list of autodetected devices</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int avdevice_list_input_sources(_AVInputFormat* @device, string @device_name, _AVDictionary* @device_options, _AVDeviceInfoList** @device_list) => vectors.avdevice_list_input_sources(@device, @device_name, @device_options, @device_list);
     
     /// <summary>List devices.</summary>
@@ -2875,6 +3098,7 @@ public static unsafe partial class ffmpeg
     /// <param name="device_list">list of autodetected devices</param>
     public static int avdevice_list_input_sources(_AVInputFormat* @device, byte* @device_name, _AVDictionary* @device_options, _AVDeviceInfoList** @device_list) => vectors.avdevice_list_input_sources_str(@device, @device_name, @device_options, @device_list);
     
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int avdevice_list_output_sinks(_AVOutputFormat* @device, string @device_name, _AVDictionary* @device_options, _AVDeviceInfoList** @device_list) => vectors.avdevice_list_output_sinks(@device, @device_name, @device_options, @device_list);
     
     public static int avdevice_list_output_sinks(_AVOutputFormat* @device, byte* @device_name, _AVDictionary* @device_options, _AVDeviceInfoList** @device_list) => vectors.avdevice_list_output_sinks_str(@device, @device_name, @device_options, @device_list);
@@ -2897,6 +3121,7 @@ public static unsafe partial class ffmpeg
     
     /// <summary>Get a filter definition matching the given name.</summary>
     /// <param name="name">the filter name to find</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static _AVFilter* avfilter_get_by_name(string @name) => vectors.avfilter_get_by_name(@name);
     
     /// <summary>Get a filter definition matching the given name.</summary>
@@ -2913,6 +3138,7 @@ public static unsafe partial class ffmpeg
     /// <param name="graph">graph in which the new filter will be used</param>
     /// <param name="filter">the filter to create an instance of</param>
     /// <param name="name">Name to give to the new instance (will be copied to AVFilterContext.name). This may be used by the caller to identify different filters, libavfilter itself assigns no semantics to this parameter. May be NULL.</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static _AVFilterContext* avfilter_graph_alloc_filter(_AVFilterGraph* @graph, _AVFilter* @filter, string @name) => vectors.avfilter_graph_alloc_filter(@graph, @filter, @name);
     
     /// <summary>Create a new filter instance in a filter graph.</summary>
@@ -2929,6 +3155,7 @@ public static unsafe partial class ffmpeg
     /// <summary>A convenience wrapper that allocates and initializes a filter in a single step. The filter instance is created from the filter filt and inited with the parameter args. opaque is currently ignored.</summary>
     /// <param name="name">the instance name to give to the created filter instance</param>
     /// <param name="graph_ctx">the filter graph</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int avfilter_graph_create_filter(_AVFilterContext** @filt_ctx, _AVFilter* @filt, string @name, string @args, void* @opaque, _AVFilterGraph* @graph_ctx) => vectors.avfilter_graph_create_filter(@filt_ctx, @filt, @name, @args, @opaque, @graph_ctx);
     
     /// <summary>A convenience wrapper that allocates and initializes a filter in a single step. The filter instance is created from the filter filt and inited with the parameter args. opaque is currently ignored.</summary>
@@ -2939,6 +3166,7 @@ public static unsafe partial class ffmpeg
     /// <summary>Dump a graph into a human-readable string representation.</summary>
     /// <param name="graph">the graph to dump</param>
     /// <param name="options">formatting options; currently ignored</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static byte* avfilter_graph_dump(_AVFilterGraph* @graph, string @options) => vectors.avfilter_graph_dump(@graph, @options);
     
     /// <summary>Dump a graph into a human-readable string representation.</summary>
@@ -2952,6 +3180,7 @@ public static unsafe partial class ffmpeg
     /// <summary>Get a filter instance identified by instance name from graph.</summary>
     /// <param name="graph">filter graph to search through.</param>
     /// <param name="name">filter instance name (should be unique in the graph).</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static _AVFilterContext* avfilter_graph_get_filter(_AVFilterGraph* @graph, string @name) => vectors.avfilter_graph_get_filter(@graph, @name);
     
     /// <summary>Get a filter instance identified by instance name from graph.</summary>
@@ -2964,6 +3193,7 @@ public static unsafe partial class ffmpeg
     /// <param name="filters">string to be parsed</param>
     /// <param name="inputs">linked list to the inputs of the graph</param>
     /// <param name="outputs">linked list to the outputs of the graph</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int avfilter_graph_parse(_AVFilterGraph* @graph, string @filters, _AVFilterInOut* @inputs, _AVFilterInOut* @outputs, void* @log_ctx) => vectors.avfilter_graph_parse(@graph, @filters, @inputs, @outputs, @log_ctx);
     
     /// <summary>Add a graph described by a string to a graph.</summary>
@@ -2978,6 +3208,7 @@ public static unsafe partial class ffmpeg
     /// <param name="filters">string to be parsed</param>
     /// <param name="inputs">pointer to a linked list to the inputs of the graph, may be NULL. If non-NULL, *inputs is updated to contain the list of open inputs after the parsing, should be freed with avfilter_inout_free().</param>
     /// <param name="outputs">pointer to a linked list to the outputs of the graph, may be NULL. If non-NULL, *outputs is updated to contain the list of open outputs after the parsing, should be freed with avfilter_inout_free().</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int avfilter_graph_parse_ptr(_AVFilterGraph* @graph, string @filters, _AVFilterInOut** @inputs, _AVFilterInOut** @outputs, void* @log_ctx) => vectors.avfilter_graph_parse_ptr(@graph, @filters, @inputs, @outputs, @log_ctx);
     
     /// <summary>Add a graph described by a string to a graph.</summary>
@@ -2992,6 +3223,7 @@ public static unsafe partial class ffmpeg
     /// <param name="filters">string to be parsed</param>
     /// <param name="inputs">a linked list of all free (unlinked) inputs of the parsed graph will be returned here. It is to be freed by the caller using avfilter_inout_free().</param>
     /// <param name="outputs">a linked list of all free (unlinked) outputs of the parsed graph will be returned here. It is to be freed by the caller using avfilter_inout_free().</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int avfilter_graph_parse2(_AVFilterGraph* @graph, string @filters, _AVFilterInOut** @inputs, _AVFilterInOut** @outputs) => vectors.avfilter_graph_parse2(@graph, @filters, @inputs, @outputs);
     
     /// <summary>Add a graph described by a string to a graph.</summary>
@@ -3007,6 +3239,7 @@ public static unsafe partial class ffmpeg
     /// <param name="cmd">the command to sent, for handling simplicity all commands must be alphanumeric only</param>
     /// <param name="arg">the argument for the command</param>
     /// <param name="ts">time at which the command should be sent to the filter</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int avfilter_graph_queue_command(_AVFilterGraph* @graph, string @target, string @cmd, string @arg, int @flags, double @ts) => vectors.avfilter_graph_queue_command(@graph, @target, @cmd, @arg, @flags, @ts);
     
     /// <summary>Queue a command for one or more filter instances.</summary>
@@ -3058,6 +3291,7 @@ public static unsafe partial class ffmpeg
     /// <param name="graph_str">a string describing the filtergraph segment</param>
     /// <param name="flags">reserved for future use, caller must set to 0 for now</param>
     /// <param name="seg">A pointer to the newly-created AVFilterGraphSegment is written here on success. The graph segment is owned by the caller and must be freed with avfilter_graph_segment_free() before graph itself is freed.</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int avfilter_graph_segment_parse(_AVFilterGraph* @graph, string @graph_str, int @flags, _AVFilterGraphSegment** @seg) => vectors.avfilter_graph_segment_parse(@graph, @graph_str, @flags, @seg);
     
     /// <summary>Parse a textual filtergraph description into an intermediate form.</summary>
@@ -3073,6 +3307,7 @@ public static unsafe partial class ffmpeg
     /// <param name="cmd">the command to send, for handling simplicity all commands must be alphanumeric only</param>
     /// <param name="arg">the argument for the command</param>
     /// <param name="res">a buffer with size res_size where the filter(s) can return a response.</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int avfilter_graph_send_command(_AVFilterGraph* @graph, string @target, string @cmd, string @arg, byte* @res, int @res_len, int @flags) => vectors.avfilter_graph_send_command(@graph, @target, @cmd, @arg, @res, @res_len, @flags);
     
     /// <summary>Send a command to one or more filter instances.</summary>
@@ -3087,6 +3322,12 @@ public static unsafe partial class ffmpeg
     /// <param name="flags">any of the AVFILTER_AUTO_CONVERT_* constants</param>
     public static void avfilter_graph_set_auto_convert(_AVFilterGraph* @graph, uint @flags) => vectors.avfilter_graph_set_auto_convert(@graph, @flags);
     
+    /// <summary>Set the maximum number of combined buffered frames of a given media type in the filtergraph. When set, this overrides the value inherited from AVFilterGraph.max_buffered_frames for that media type.</summary>
+    /// <param name="graph">the filter graph</param>
+    /// <param name="type">the media type to set the limit for</param>
+    /// <param name="frames">the maximum number of buffered frames, or zero to disable</param>
+    public static int avfilter_graph_set_max_buffered_frames(_AVFilterGraph* @graph, _AVMediaType @type, uint @frames) => vectors.avfilter_graph_set_max_buffered_frames(@graph, @type, @frames);
+    
     /// <summary>Initialize a filter with the supplied dictionary of options.</summary>
     /// <param name="ctx">uninitialized filter context to initialize</param>
     /// <param name="options">An AVDictionary filled with options for this filter. On return this parameter will be destroyed and replaced with a dict containing options that were not found. This dictionary must be freed by the caller. May be NULL, then this function is equivalent to avfilter_init_str() with the second parameter set to NULL.</param>
@@ -3095,6 +3336,7 @@ public static unsafe partial class ffmpeg
     /// <summary>Initialize a filter with the supplied parameters.</summary>
     /// <param name="ctx">uninitialized filter context to initialize</param>
     /// <param name="args">Options to initialize the filter with. This must be a &apos;:&apos;-separated list of options in the &apos;key=value&apos; form. May be NULL if the options have been set directly using the AVOptions API or there are no options that need to be set.</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int avfilter_init_str(_AVFilterContext* @ctx, string @args) => vectors.avfilter_init_str(@ctx, @args);
     
     /// <summary>Initialize a filter with the supplied parameters.</summary>
@@ -3140,6 +3382,7 @@ public static unsafe partial class ffmpeg
     public static _AVMediaType avfilter_pad_get_type(_AVFilterPad* @pads, int @pad_idx) => vectors.avfilter_pad_get_type(@pads, @pad_idx);
     
     /// <summary>Make the filter instance process a command. It is recommended to use avfilter_graph_send_command().</summary>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int avfilter_process_command(_AVFilterContext* @filter, string @cmd, string @arg, byte* @res, int @res_len, int @flags) => vectors.avfilter_process_command(@filter, @cmd, @arg, @res, @res_len, @flags);
     
     /// <summary>Make the filter instance process a command. It is recommended to use avfilter_graph_send_command().</summary>
@@ -3156,6 +3399,7 @@ public static unsafe partial class ffmpeg
     /// <param name="oformat">format to use for allocating the context, if NULL format_name and filename are used instead</param>
     /// <param name="format_name">the name of output format to use for allocating the context, if NULL filename is used instead</param>
     /// <param name="filename">the name of the filename to use for allocating the context, may be NULL</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int avformat_alloc_output_context2(_AVFormatContext** @ctx, _AVOutputFormat* @oformat, string @format_name, string @filename) => vectors.avformat_alloc_output_context2(@ctx, @oformat, @format_name, @filename);
     
     /// <summary>Allocate an AVFormatContext for an output format. avformat_free_context() can be used to free the context and everything allocated by the framework within it.</summary>
@@ -3176,7 +3420,7 @@ public static unsafe partial class ffmpeg
     /// <param name="options">If non-NULL, an ic.nb_streams long array of pointers to dictionaries, where i-th member contains options for codec corresponding to i-th stream. On return each dictionary will be filled with options that were not found.</param>
     public static int avformat_find_stream_info(_AVFormatContext* @ic, _AVDictionary** @options) => vectors.avformat_find_stream_info(@ic, @options);
     
-    /// <summary>Discard all internally buffered data. This can be useful when dealing with discontinuities in the byte stream. Generally works only with formats that can resync. This includes headerless formats like MPEG-TS/TS but should also work with NUT, Ogg and in a limited way AVI for example.</summary>
+    /// <summary>Discard all internally buffered data. This can be useful when dealing with discontinuities in the byte stream. Generally works only with formats that can resync. This includes headerless formats like MPEG-TS/TS but should also work with NUT, Ogg and in a limited way AVI for example. Ogg and NUT keep their demuxer-private read state if the position of s-&gt;pb has not changed since the last read, including after a seek to that same position; generic packet queues and stream parser state are still flushed. After a discontinuity, NUT may skip metadata updates before it reaches the next syncpoint.</summary>
     /// <param name="s">media file handle</param>
     public static int avformat_flush(_AVFormatContext* @s) => vectors.avformat_flush(@s);
     
@@ -3223,6 +3467,7 @@ public static unsafe partial class ffmpeg
     public static string avformat_license() => vectors.avformat_license();
     
     /// <summary>Check if the stream st contained in s is matched by the stream specifier spec.</summary>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int avformat_match_stream_specifier(_AVFormatContext* @s, _AVStream* @st, string @spec) => vectors.avformat_match_stream_specifier(@s, @st, @spec);
     
     /// <summary>Check if the stream st contained in s is matched by the stream specifier spec.</summary>
@@ -3244,6 +3489,7 @@ public static unsafe partial class ffmpeg
     /// <param name="url">URL of the stream to open.</param>
     /// <param name="fmt">If non-NULL, this parameter forces a specific input format. Otherwise the format is autodetected.</param>
     /// <param name="options">A dictionary filled with AVFormatContext and demuxer-private options. On return this parameter will be destroyed and replaced with a dict containing options that were not found. May be NULL.</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int avformat_open_input(_AVFormatContext** @ps, string @url, _AVInputFormat* @fmt, _AVDictionary** @options) => vectors.avformat_open_input(@ps, @url, @fmt, @options);
     
     /// <summary>Open an input stream and read the header. The codecs are not opened. The stream must be closed with avformat_close_input().</summary>
@@ -3287,6 +3533,11 @@ public static unsafe partial class ffmpeg
     /// <param name="st">stream in the media file to add to the group.</param>
     public static int avformat_stream_group_add_stream(_AVStreamGroup* @stg, _AVStream* @st) => vectors.avformat_stream_group_add_stream(@stg, @st);
     
+    /// <summary>Add an already allocated stream group to another stream group.</summary>
+    /// <param name="stg">stream group belonging to a media file.</param>
+    /// <param name="group">stream group in the media file to add to the group.</param>
+    public static int avformat_stream_group_add_stream_group(_AVStreamGroup* @stg, _AVStreamGroup* @group) => vectors.avformat_stream_group_add_stream_group(@stg, @group);
+    
     /// <summary>Add a new empty stream group to a media file.</summary>
     /// <param name="s">media file handle</param>
     public static _AVStreamGroup* avformat_stream_group_create(_AVFormatContext* @s, _AVStreamGroupParamsType @type, _AVDictionary** @options) => vectors.avformat_stream_group_create(@s, @type, @options);
@@ -3318,12 +3569,13 @@ public static unsafe partial class ffmpeg
     public static _AVIOContext* avio_alloc_context(byte* @buffer, int @buffer_size, int @write_flag, void* @opaque, avio_alloc_context_read_packet_func @read_packet, avio_alloc_context_write_packet_func @write_packet, avio_alloc_context_seek_func @seek) => vectors.avio_alloc_context(@buffer, @buffer_size, @write_flag, @opaque, @read_packet, @write_packet, @seek);
     
     /// <summary>Return AVIO_FLAG_* access flags corresponding to the access permissions of the resource in url, or a negative value corresponding to an AVERROR code in case of failure. The returned access flags are masked by the value in flags.</summary>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int avio_check(string @url, int @flags) => vectors.avio_check(@url, @flags);
     
     /// <summary>Return AVIO_FLAG_* access flags corresponding to the access permissions of the resource in url, or a negative value corresponding to an AVERROR code in case of failure. The returned access flags are masked by the value in flags.</summary>
     public static int avio_check(byte* @url, int @flags) => vectors.avio_check_str(@url, @flags);
     
-    /// <summary>Close the resource accessed by the AVIOContext s and free it. This function can only be used if s was opened by avio_open().</summary>
+    /// <summary>Close the resource accessed by the AVIOContext s and free it. This function can only be used if s was opened by avio_open() or avio_open2().</summary>
     public static int avio_close(_AVIOContext* @s) => vectors.avio_close(@s);
     
     /// <summary>Close directory.</summary>
@@ -3335,7 +3587,7 @@ public static unsafe partial class ffmpeg
     /// <param name="pbuffer">pointer to a byte buffer</param>
     public static int avio_close_dyn_buf(_AVIOContext* @s, byte** @pbuffer) => vectors.avio_close_dyn_buf(@s, @pbuffer);
     
-    /// <summary>Close the resource accessed by the AVIOContext *s, free it and set the pointer pointing to it to NULL. This function can only be used if s was opened by avio_open().</summary>
+    /// <summary>Close the resource accessed by the AVIOContext *s, free it and set the pointer pointing to it to NULL. This function can only be used if s was opened by avio_open() or avio_open2().</summary>
     public static int avio_closep(_AVIOContext** @s) => vectors.avio_closep(@s);
     
     /// <summary>Free the supplied IO context and everything associated with it.</summary>
@@ -3351,6 +3603,7 @@ public static unsafe partial class ffmpeg
     public static int avio_feof(_AVIOContext* @s) => vectors.avio_feof(@s);
     
     /// <summary>Return the name of the protocol that will handle the passed URL.</summary>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static string avio_find_protocol_name(string @url) => vectors.avio_find_protocol_name(@url);
     
     /// <summary>Return the name of the protocol that will handle the passed URL.</summary>
@@ -3384,6 +3637,7 @@ public static unsafe partial class ffmpeg
     /// <param name="s">Used to return the pointer to the created AVIOContext. In case of failure the pointed to value is set to NULL.</param>
     /// <param name="url">resource to access</param>
     /// <param name="flags">flags which control how the resource indicated by url is to be opened</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int avio_open(_AVIOContext** @s, string @url, int @flags) => vectors.avio_open(@s, @url, @flags);
     
     /// <summary>Create and initialize a AVIOContext for accessing the resource indicated by url.</summary>
@@ -3396,6 +3650,7 @@ public static unsafe partial class ffmpeg
     /// <param name="s">directory read context. Pointer to a NULL pointer must be passed.</param>
     /// <param name="url">directory to be listed.</param>
     /// <param name="options">A dictionary filled with protocol-private options. On return this parameter will be destroyed and replaced with a dictionary containing options that were not found. May be NULL.</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int avio_open_dir(_AVIODirContext** @s, string @url, _AVDictionary** @options) => vectors.avio_open_dir(@s, @url, @options);
     
     /// <summary>Open directory for reading.</summary>
@@ -3403,6 +3658,21 @@ public static unsafe partial class ffmpeg
     /// <param name="url">directory to be listed.</param>
     /// <param name="options">A dictionary filled with protocol-private options. On return this parameter will be destroyed and replaced with a dictionary containing options that were not found. May be NULL.</param>
     public static int avio_open_dir(_AVIODirContext** @s, byte* @url, _AVDictionary** @options) => vectors.avio_open_dir_str(@s, @url, @options);
+    
+    /// <summary>Open directory for reading, with an interrupt callback for the protocol.</summary>
+    /// <param name="s">directory read context. Pointer to a NULL pointer must be passed.</param>
+    /// <param name="url">directory to be listed.</param>
+    /// <param name="int_cb">an interrupt callback to be used at the protocols level, may be NULL.</param>
+    /// <param name="options">A dictionary filled with protocol-private options. On return this parameter will be destroyed and replaced with a dictionary containing options that were not found. May be NULL.</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+    public static int avio_open_dir2(_AVIODirContext** @s, string @url, _AVIOInterruptCB* @int_cb, _AVDictionary** @options) => vectors.avio_open_dir2(@s, @url, @int_cb, @options);
+    
+    /// <summary>Open directory for reading, with an interrupt callback for the protocol.</summary>
+    /// <param name="s">directory read context. Pointer to a NULL pointer must be passed.</param>
+    /// <param name="url">directory to be listed.</param>
+    /// <param name="int_cb">an interrupt callback to be used at the protocols level, may be NULL.</param>
+    /// <param name="options">A dictionary filled with protocol-private options. On return this parameter will be destroyed and replaced with a dictionary containing options that were not found. May be NULL.</param>
+    public static int avio_open_dir2(_AVIODirContext** @s, byte* @url, _AVIOInterruptCB* @int_cb, _AVDictionary** @options) => vectors.avio_open_dir2_str(@s, @url, @int_cb, @options);
     
     /// <summary>Open a write only memory stream.</summary>
     /// <param name="s">new IO context</param>
@@ -3414,6 +3684,7 @@ public static unsafe partial class ffmpeg
     /// <param name="flags">flags which control how the resource indicated by url is to be opened</param>
     /// <param name="int_cb">an interrupt callback to be used at the protocols level</param>
     /// <param name="options">A dictionary filled with protocol-private options. On return this parameter will be destroyed and replaced with a dict containing options that were not found. May be NULL.</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int avio_open2(_AVIOContext** @s, string @url, int @flags, _AVIOInterruptCB* @int_cb, _AVDictionary** @options) => vectors.avio_open2(@s, @url, @flags, @int_cb, @options);
     
     /// <summary>Create and initialize a AVIOContext for accessing the resource indicated by url.</summary>
@@ -3436,18 +3707,21 @@ public static unsafe partial class ffmpeg
     public static void avio_print_string_array(_AVIOContext* @s, byte** @strings) => vectors.avio_print_string_array_ptr(@s, @strings);
     
     /// <summary>Writes a formatted string to the context.</summary>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int avio_printf(_AVIOContext* @s, string @fmt) => vectors.avio_printf(@s, @fmt);
     
     /// <summary>Writes a formatted string to the context.</summary>
     public static int avio_printf(_AVIOContext* @s, byte* @fmt) => vectors.avio_printf_str(@s, @fmt);
     
     /// <summary>Get AVClass by names of available protocols.</summary>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static _AVClass* avio_protocol_get_class(string @name) => vectors.avio_protocol_get_class(@name);
     
     /// <summary>Get AVClass by names of available protocols.</summary>
     public static _AVClass* avio_protocol_get_class(byte* @name) => vectors.avio_protocol_get_class_str(@name);
     
     /// <summary>Write a NULL-terminated string.</summary>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int avio_put_str(_AVIOContext* @s, string @str) => vectors.avio_put_str(@s, @str);
     
     /// <summary>Write a NULL-terminated string.</summary>
@@ -3456,6 +3730,7 @@ public static unsafe partial class ffmpeg
     /// <summary>Convert an UTF-8 string to UTF-16BE and write it.</summary>
     /// <param name="s">the AVIOContext</param>
     /// <param name="str">NULL-terminated UTF-8 string</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int avio_put_str16be(_AVIOContext* @s, string @str) => vectors.avio_put_str16be(@s, @str);
     
     /// <summary>Convert an UTF-8 string to UTF-16BE and write it.</summary>
@@ -3466,6 +3741,7 @@ public static unsafe partial class ffmpeg
     /// <summary>Convert an UTF-8 string to UTF-16LE and write it.</summary>
     /// <param name="s">the AVIOContext</param>
     /// <param name="str">NULL-terminated UTF-8 string</param>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int avio_put_str16le(_AVIOContext* @s, string @str) => vectors.avio_put_str16le(@s, @str);
     
     /// <summary>Convert an UTF-8 string to UTF-16LE and write it.</summary>
@@ -3523,6 +3799,7 @@ public static unsafe partial class ffmpeg
     public static long avio_skip(_AVIOContext* @s, long @offset) => vectors.avio_skip(@s, @offset);
     
     /// <summary>Writes a formatted string to the context taking a va_list.</summary>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public static int avio_vprintf(_AVIOContext* @s, string @fmt, byte* @ap) => vectors.avio_vprintf(@s, @fmt, @ap);
     
     /// <summary>Writes a formatted string to the context taking a va_list.</summary>
