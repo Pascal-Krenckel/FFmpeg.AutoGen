@@ -61,12 +61,12 @@ internal sealed class FixedArraysGenerator : GeneratorBase<FixedArrayDefinition>
             else
                 WriteComplexFixedArray(elementTypeName, length);
 
-            // The operand is a copy that lives on the operator's own stack frame, so a span over it would
-            // dangle as soon as the operator returns. Copy the elements into a managed array instead.
-            // (Call AsSpan() on the field itself to get a span without copying.)
+            // Take the operand by reference (in), so the span points at the caller's storage, for example
+            // frame->data, rather than at a copy on the operator's stack frame that is gone once it returns.
+            // The elements are the struct's only instance fields, so they start at the struct's address.
             string spanElementTypeName = array.IsPointer ? "IntPtr" : elementTypeName;
-            WriteLine($"public static implicit operator Span<{spanElementTypeName}>({arrayName} array) => array.AsSpan().ToArray();");
-            WriteLine($"public static implicit operator ReadOnlySpan<{spanElementTypeName}>({arrayName} array) => array.AsReadOnlySpan().ToArray();");
+            WriteLine($"public static implicit operator Span<{spanElementTypeName}>(in {arrayName} array) => new Span<{spanElementTypeName}>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), {length});");
+            WriteLine($"public static implicit operator ReadOnlySpan<{spanElementTypeName}>(in {arrayName} array) => new ReadOnlySpan<{spanElementTypeName}>(Unsafe.AsPointer(ref Unsafe.AsRef(in array)), {length});");
 
             WriteLine("private static void CheckIndex(int index)");
             using (BeginBlock())
