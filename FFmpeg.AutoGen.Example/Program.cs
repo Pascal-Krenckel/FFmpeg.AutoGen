@@ -110,7 +110,7 @@ internal class Program
         ffmpeg.av_log_set_level(ffmpeg.AV_LOG_VERBOSE);
 
         // do not convert to local function
-        av_log_set_callback_callback_str logCallback = (p0, level, format, vl) =>
+        av_log_set_callback_callback logCallback = (p0, level, format, vl) =>
         {
             if (level > ffmpeg.av_log_get_level()) return;
 

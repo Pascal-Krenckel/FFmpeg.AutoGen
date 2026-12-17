@@ -96,9 +96,9 @@ internal class FunctionProcessor
             ReturnType = GetDelegateReturnType(functionType.ReturnType.Type, name),
             Parameters = functionType.Parameters.Select((x, i) => GetDelegateParameter(x, i, name, useString: true)).ToArray()
         };
-        // Callbacks with const char* parameters also get a byte* twin (<name>_str, like the byte*
-        // overloads of exported functions): marshalling a string on every call is wasted work when the
-        // callback only passes it on, e.g. an av_log callback handing fmt and its va_list to av_log_format_line.
+        // Remember the byte* form of const char* parameters for the function pointer conversion of the
+        // _func struct: marshalling a string on every call is wasted work when the callback only passes
+        // it on, e.g. an av_log callback handing fmt and its va_list to av_log_format_line.
         if (@delegate.Parameters.Any(p => p.Type.Name == "string"))
             @delegate = @delegate with { PointerParameters = functionType.Parameters.Select((x, i) => GetDelegateParameter(x, i, name, useString: false)).ToArray() };
         _context.AddDefinition(@delegate);

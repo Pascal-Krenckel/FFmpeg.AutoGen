@@ -40,15 +40,6 @@ internal sealed class DelegatesGenerator : GeneratorBase<DelegateDefinition>
         WriteLine("[UnmanagedFunctionPointer(CallingConvention.Cdecl)]");
         WriteLine($"public unsafe delegate {@delegate.ReturnType.Name} {@delegate.FunctionName} ({parameters});");
 
-        // byte* twin of a callback with const char* parameters, which skips the string marshalling.
-        string pointerFunctionName = $"{@delegate.FunctionName}_str";
-        if (@delegate.PointerParameters != null)
-        {
-            string pointerParameters = ParametersHelper.GetParameters(@delegate.PointerParameters, Context.IsLegacyGenerationOn);
-            WriteLine("[UnmanagedFunctionPointer(CallingConvention.Cdecl)]");
-            WriteLine($"public unsafe delegate {@delegate.ReturnType.Name} {pointerFunctionName} ({pointerParameters});");
-        }
-
         WriteLine($"public unsafe struct {@delegate.Name}");
 
         using (BeginBlock())
@@ -57,11 +48,15 @@ internal sealed class DelegatesGenerator : GeneratorBase<DelegateDefinition>
             Write($"public static implicit operator {@delegate.Name}({@delegate.FunctionName} func) => ");
             Write($"new {@delegate.Name} {{ Pointer = func == null ? IntPtr.Zero : Marshal.GetFunctionPointerForDelegate(func) }};");
             WriteLine();
-            if (@delegate.PointerParameters != null)
+            // A C# function pointer to an [UnmanagedCallersOnly] method: no delegate to keep alive and
+            // no marshalling, with const char* as byte*. Function pointers to native code need .NET 5+.
+            FunctionParameter[] pointerParameters = @delegate.PointerParameters ?? @delegate.Parameters;
+            if (pointerParameters.All(p => !p.ByReference && !p.IsConstant))
             {
-                Write($"public static implicit operator {@delegate.Name}({pointerFunctionName} func) => ");
-                Write($"new {@delegate.Name} {{ Pointer = func == null ? IntPtr.Zero : Marshal.GetFunctionPointerForDelegate(func) }};");
-                WriteLine();
+                string signature = string.Join(", ", pointerParameters.Select(p => ParametersHelper.GetTypeName(p.Type, Context.IsLegacyGenerationOn)).Append(@delegate.ReturnType.Name));
+                WriteLineWithoutIntent("#if NET5_0_OR_GREATER");
+                WriteLine($"public static implicit operator {@delegate.Name}(delegate* unmanaged[Cdecl]<{signature}> func) => new {@delegate.Name} {{ Pointer = (IntPtr)func }};");
+                WriteLineWithoutIntent("#endif");
             }
         }
 
