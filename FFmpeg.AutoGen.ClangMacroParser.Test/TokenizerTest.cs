@@ -6,6 +6,7 @@ namespace FFmpeg.AutoGen.ClangMacroParser.Test
     public class TokenizerTest
     {
         private Token Token(TokenType tokenType, string value) => new(tokenType, value, 0, value.Length);
+        private Token Token(TokenType tokenType, string value, int length) => new(tokenType, value, 0, length);
         private static Token[] Tokenize(string expression) => Tokenizer.Tokenize(expression).ToArray();
 
         private void AssertAreEqual(Token expected, Token actual)
@@ -34,17 +35,17 @@ namespace FFmpeg.AutoGen.ClangMacroParser.Test
         [TestMethod]
         public void Char()
         {
-            AssertAreEqual(Token(TokenType.Char, "a"), Tokenize(@"'a'").First());
-            //AssertAreEqual(Token(TokenType.Char, "\t"), Tokenize(@"'\t'").First()); // todo implement in tokenizer
-            //AssertAreEqual(Token(TokenType.Char, "\'"), Tokenize(@"'\''").First());
+            AssertAreEqual(Token(TokenType.Char, "a", 3), Tokenize(@"'a'").First());
+            AssertAreEqual(Token(TokenType.Char, "\t", 4), Tokenize(@"'\t'").First());
+            AssertAreEqual(Token(TokenType.Char, "\'", 4), Tokenize(@"'\''").First());
         }
 
         [TestMethod]
         public void String()
         {
-            AssertAreEqual(Token(TokenType.String, "abc"), Tokenize("\"abc\"").First());
-            //AssertAreEqual(Token(TokenType.String, "\t"), Tokenize("\"\t\"").First()); // todo implement in tokenizer
-            //AssertAreEqual(Token(TokenType.String, "\""), Tokenize("\"\"\"\"").First());
+            AssertAreEqual(Token(TokenType.String, "abc", 5), Tokenize("\"abc\"").First());
+            AssertAreEqual(Token(TokenType.String, "\t", 4), Tokenize(@"""\t""").First());
+            AssertAreEqual(Token(TokenType.String, "\"", 4), Tokenize(@"""\""""").First());
         }
 
         [TestMethod]
@@ -78,11 +79,11 @@ namespace FFmpeg.AutoGen.ClangMacroParser.Test
             var tokens = Tokenize(@"TAG('A','B','C')");
             AssertAreEqual(Token(TokenType.Identifier, "TAG"), tokens[0]);
             AssertAreEqual(Token(TokenType.Punctuator, "("), tokens[1]);
-            AssertAreEqual(Token(TokenType.Char, "A"), tokens[2]);
+            AssertAreEqual(Token(TokenType.Char, "A", 3), tokens[2]);
             AssertAreEqual(Token(TokenType.Punctuator, ","), tokens[3]);
-            AssertAreEqual(Token(TokenType.Char, "B"), tokens[4]);
+            AssertAreEqual(Token(TokenType.Char, "B", 3), tokens[4]);
             AssertAreEqual(Token(TokenType.Punctuator, ","), tokens[5]);
-            AssertAreEqual(Token(TokenType.Char, "C"), tokens[6]);
+            AssertAreEqual(Token(TokenType.Char, "C", 3), tokens[6]);
             AssertAreEqual(Token(TokenType.Punctuator, ")"), tokens[7]);
         }
 

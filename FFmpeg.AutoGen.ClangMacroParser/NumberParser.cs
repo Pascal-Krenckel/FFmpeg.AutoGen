@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 
@@ -7,75 +6,65 @@ namespace FFmpeg.AutoGen.ClangMacroParser
 {
     public static class NumberParser
     {
-        private static readonly HashSet<char> IntegerNumberEnd = new("ul");
-        private static readonly HashSet<char> DecimalNumberEnd = new("fd");
-
         public static object Parse(string value)
         {
-            var isHex = value.StartsWith("0x", StringComparison.InvariantCultureIgnoreCase);
+            var isHex = value.StartsWith("0x", StringComparison.OrdinalIgnoreCase);
 
-            if (isHex)
+            if (isHex) return ParseInteger(value.Substring(2), 16);
+
+            var body = value.TrimEnd('u', 'U', 'l', 'L', 'f', 'F', 'd', 'D');
+            var suffix = value.Substring(body.Length);
+
+            var isFloat = body.Contains('.') || body.IndexOfAny(new[] { 'e', 'E' }) >= 0 ||
+                          suffix.IndexOfAny(new[] { 'f', 'F', 'd', 'D' }) >= 0;
+
+            if (isFloat) return ParseDecimal(body, suffix);
+
+            var isOctal = body.Length > 1 && body[0] == '0';
+            return ParseInteger(value, isOctal ? 8 : 10);
+        }
+
+        private static object ParseDecimal(string body, string suffix)
+        {
+            if (suffix.IndexOfAny(new[] { 'f', 'F' }) >= 0)
+                return float.TryParse(body, NumberStyles.Float, CultureInfo.InvariantCulture, out var f) ? f : throw new NotSupportedException($"Invalid number: {body}{suffix}");
+            return double.TryParse(body, NumberStyles.Float, CultureInfo.InvariantCulture, out var d) ? d : throw new NotSupportedException($"Invalid number: {body}{suffix}");
+        }
+
+        private static object ParseInteger(string value, int radix)
+        {
+            var digits = value.TrimEnd('u', 'U', 'l', 'L');
+            var suffix = value.Substring(digits.Length).ToLowerInvariant();
+            if (digits.Length == 0) throw new NotSupportedException($"Invalid number: {value}");
+
+            ulong number;
+            try
             {
-                value = value.Substring(2);
-                return ParseInteger(value, NumberStyles.HexNumber);
+                number = digits.Aggregate(0UL, (acc, c) => checked(acc * (ulong)radix + (ulong)Digit(c, radix)));
+            }
+            catch (OverflowException)
+            {
+                throw new NotSupportedException($"Number is out of range: {value}");
             }
 
-            var isFloat = value.Contains(".") || value.EndsWith("f", StringComparison.InvariantCultureIgnoreCase) ||
-                          value.EndsWith("d", StringComparison.InvariantCultureIgnoreCase);
+            var isUnsigned = suffix.Contains('u');
+            var isLong = suffix.Contains('l');
 
-            return isFloat ? ParseDecimal(value) : ParseInteger(value, NumberStyles.Integer);
+            // int -> uint -> long -> ulong, starting at the type the suffix asks for
+            if (!isUnsigned && !isLong && number <= int.MaxValue) return (int)number;
+            if (!isLong && number <= uint.MaxValue) return (uint)number;
+            if (!isUnsigned && number <= long.MaxValue) return (long)number;
+            return number;
         }
 
-        private static object ParseDecimal(string value)
+        private static int Digit(char c, int radix)
         {
-            var typeHint = GetDecimalTypeHint(value);
-
-            value = new string(value.Where(x => !DecimalNumberEnd.Contains(char.ToLower(x))).ToArray());
-
-            if (typeHint == typeof(float)) return float.Parse(value, CultureInfo.InvariantCulture);
-            if (typeHint == typeof(double)) return double.Parse(value, CultureInfo.InvariantCulture);
-            throw new NotSupportedException();
-        }
-
-        private static object ParseInteger(string value, NumberStyles numberStyles)
-        {
-            var typeHint = GetIntegerTypeHint(value);
-
-            value = new string(value.Where(x => !IntegerNumberEnd.Contains(char.ToLower(x))).ToArray());
-
-            if (typeHint == typeof(int))
-            {
-                if (int.TryParse(value, numberStyles, CultureInfo.InvariantCulture, out var r) && r >= 0) return r;
-                typeHint = typeof(uint);
-            }
-
-            if (typeHint == typeof(uint))
-            {
-                if (uint.TryParse(value, numberStyles, CultureInfo.InvariantCulture, out var r)) return r;
-                typeHint = typeof(long);
-            }
-
-            if (typeHint == typeof(long))
-                if (long.TryParse(value, numberStyles, CultureInfo.InvariantCulture, out var r))
-                    return r;
-            if (typeHint == typeof(ulong)) return ulong.Parse(value, numberStyles, CultureInfo.InvariantCulture);
-            throw new NotSupportedException();
-        }
-
-        private static Type GetDecimalTypeHint(string value)
-        {
-            if (value.EndsWith("f", StringComparison.InvariantCultureIgnoreCase)) return typeof(float);
-            if (value.EndsWith("d", StringComparison.InvariantCultureIgnoreCase)) return typeof(double);
-            return typeof(double);
-        }
-
-        private static Type GetIntegerTypeHint(string value)
-        {
-            if (value.EndsWith("u", StringComparison.InvariantCultureIgnoreCase)) return typeof(uint);
-            if (value.EndsWith("ul", StringComparison.InvariantCultureIgnoreCase)) return typeof(ulong);
-            if (value.EndsWith("ull", StringComparison.InvariantCultureIgnoreCase)) return typeof(ulong);
-            if (value.EndsWith("l", StringComparison.InvariantCultureIgnoreCase)) return typeof(long);
-            return typeof(int);
+            var digit = c >= '0' && c <= '9' ? c - '0'
+                : c >= 'a' && c <= 'f' ? c - 'a' + 10
+                : c >= 'A' && c <= 'F' ? c - 'A' + 10
+                : int.MaxValue;
+            if (digit >= radix) throw new NotSupportedException($"Invalid digit '{c}' for base {radix}.");
+            return digit;
         }
     }
 }

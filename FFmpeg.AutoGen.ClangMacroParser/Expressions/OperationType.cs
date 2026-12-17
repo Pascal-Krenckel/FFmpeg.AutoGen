@@ -1,4 +1,4 @@
-﻿namespace FFmpeg.AutoGen.ClangMacroParser.Expressions
+namespace FFmpeg.AutoGen.ClangMacroParser.Expressions
 {
     public enum OperationType
     {
@@ -6,7 +6,6 @@
         Divide,
         Modulo,
         Multiply,
-        Power,
         Subtract,
         And,
         Or,
@@ -21,6 +20,12 @@
         GreaterThan,
         LessThan,
         LessThanOrEqual,
-        TokenConcat
+        TokenConcat,
+
+        /// <summary>Unary logical negation, <c>!</c>.</summary>
+        Not,
+
+        /// <summary>Unary bitwise complement, <c>~</c>.</summary>
+        Complement
     }
 }

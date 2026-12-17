@@ -100,17 +100,16 @@ namespace FFmpeg.AutoGen.ClangMacroParser.Test
         }
 
         [TestMethod]
-        public void Lamda()
-        {
-            var e = Parser.Parse(@"MKBETAG(a, b, c, d)((d) | ((c) << 8) | ((b) << 16) | ((unsigned)(a) << 24))");
-            // todo parsing is incomplete
-        }
-
-        [TestMethod]
         public void Enum()
         {
             var e = Parser.Parse("0x1UL << AVChannel.AV_CHAN_FRONT_LEFT");
-            // todo finalize test
+            CastExpression<BinaryExpression>(e,
+                x =>
+                {
+                    Assert.AreEqual(OperationType.LeftShift, x.OperationType);
+                    CastExpression<ConstantExpression>(x.Left, y => Assert.AreEqual(1UL, y.Value));
+                    CastExpression<VariableExpression>(x.Right, y => Assert.AreEqual("AVChannel.AV_CHAN_FRONT_LEFT", y.Name));
+                });
         }
 
         [TestMethod]
