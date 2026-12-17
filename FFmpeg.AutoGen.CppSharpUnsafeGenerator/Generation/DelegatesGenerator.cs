@@ -58,9 +58,12 @@ internal sealed class DelegatesGenerator : GeneratorBase<DelegateDefinition>
             Write($"public static implicit operator {@delegate.Name}({@delegate.FunctionName} func) => ");
             Write($"new {@delegate.Name} {{ Pointer = func == null ? IntPtr.Zero : Marshal.GetFunctionPointerForDelegate(func) }};");
             WriteLine();
+            // Only the string delegate converts implicitly. null converts to every delegate and pointer type, so a
+            // second implicit conversion makes passing null for a callback ambiguous (CS0037). The byte* delegate
+            // and the function pointer therefore need a cast: (av_log_set_callback_callback_func)callback.
             if (hasPointerDelegate)
             {
-                Write($"public static implicit operator {@delegate.Name}({pointerFunctionName} func) => ");
+                Write($"public static explicit operator {@delegate.Name}({pointerFunctionName} func) => ");
                 Write($"new {@delegate.Name} {{ Pointer = func == null ? IntPtr.Zero : Marshal.GetFunctionPointerForDelegate(func) }};");
                 WriteLine();
             }
@@ -71,7 +74,7 @@ internal sealed class DelegatesGenerator : GeneratorBase<DelegateDefinition>
             {
                 string signature = string.Join(", ", pointerParameters.Select(p => ParametersHelper.GetTypeName(p.Type, Context.IsLegacyGenerationOn)).Append(@delegate.ReturnType.Name));
                 WriteLineWithoutIntent("#if NET5_0_OR_GREATER");
-                WriteLine($"public static implicit operator {@delegate.Name}(delegate* unmanaged[Cdecl]<{signature}> func) => new {@delegate.Name} {{ Pointer = (IntPtr)func }};");
+                WriteLine($"public static explicit operator {@delegate.Name}(delegate* unmanaged[Cdecl]<{signature}> func) => new {@delegate.Name} {{ Pointer = (IntPtr)func }};");
                 WriteLineWithoutIntent("#endif");
             }
         }
