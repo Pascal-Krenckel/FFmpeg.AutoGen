@@ -50,7 +50,7 @@ internal class MacroPostProcessor
         var functionLikeMacros = new Dictionary<string, FunctionLikeMacro>();
         foreach (MacroDefinition macro in macros)
         {
-            if (FunctionLikeMacro.TryParse(macro.Name, CleanUp(macro.Expression), macro.IsFunctionLike, out FunctionLikeMacro functionLikeMacro))
+            if (FunctionLikeMacro.TryParse(macro.Name, CleanUp(macro.SourceExpression), macro.IsFunctionLike, out FunctionLikeMacro functionLikeMacro))
                 functionLikeMacros[macro.Name] = functionLikeMacro;
         }
 
@@ -60,7 +60,7 @@ internal class MacroPostProcessor
         {
             try
             {
-                objectLikeMacros[macro.Name] = Tokenizer.Tokenize(CleanUp(macro.Expression)).ToArray();
+                objectLikeMacros[macro.Name] = Tokenizer.Tokenize(CleanUp(macro.SourceExpression)).ToArray();
             }
             catch (NotSupportedException)
             {
@@ -68,7 +68,18 @@ internal class MacroPostProcessor
             }
         }
 
-        // Macros with a hand written C# counterpart (e.g. FFERRTAG, AV_VERSION_INT) stay calls.
+        // <stdint.h> constant macros, in case the system headers didn't provide them
+        foreach ((string name, string type) in new[] { ("INT32_C", "int32_t"), ("UINT32_C", "uint32_t"), ("INT64_C", "int64_t"), ("UINT64_C", "uint64_t") })
+        {
+            if (!functionLikeMacros.ContainsKey(name) &&
+                FunctionLikeMacro.TryParse(name, $"(c) (({type})(c))", true, out FunctionLikeMacro stdintMacro))
+                functionLikeMacros[name] = stdintMacro;
+        }
+
+        // Expanding everything lets more macros become const, e.g. FFERRTAG('E','O','F',' ').
+        // Where the expansion isn't a C# expression (AV_VERSION pastes "1.2.3"), macros with a hand written
+        // C# counterpart (e.g. AV_VERSION, AV_VERSION_INT) stay calls.
+        MacroExpander fullExpander = new(functionLikeMacros.Values, objectLikeMacros, []);
         MacroExpander expander = new(functionLikeMacros.Values, objectLikeMacros, _context.WellKnownMacros.Keys);
 
         foreach (MacroDefinition macro in macros)
@@ -76,7 +87,17 @@ internal class MacroPostProcessor
             if (functionLikeMacros.ContainsKey(macro.Name))
                 continue;
 
-            string expression = CleanUp(macro.Expression);
+            string expression = CleanUp(macro.SourceExpression);
+
+            try
+            {
+                _macroExpressionMap.Add(macro.Name, ClangMacroParser.Parser.Parse(fullExpander.Expand(expression)));
+                continue;
+            }
+            catch (NotSupportedException)
+            {
+                // fall back to keeping the well known macros as calls
+            }
 
             try
             {
@@ -188,7 +209,12 @@ internal class MacroPostProcessor
 
     private void Process(MacroDefinition macro)
     {
-        macro.Expression = CleanUp(macro.Expression);
+        // Process runs again for every parsed library, so always start from the C source text.
+        macro.Expression = CleanUp(macro.SourceExpression);
+        macro.IsValid = false;
+        macro.IsConst = false;
+        macro.Overloads.Clear();
+        macro.Dependencies.Clear();
 
         if (!_macroExpressionMap.TryGetValue(macro.Name, out IExpression expression) || expression == null)
             return;
@@ -200,15 +226,28 @@ internal class MacroPostProcessor
         expression = Rewrite(expression);
 
         macro.TypeName = typeOrAlias.ToString();
-        macro.Content = $"{macro.Name} = {CleanUp(macro.Expression)}";
+        macro.Content = $"{macro.Name} = {CleanUp(macro.SourceExpression)}";
         macro.IsValid = typeOrAlias.IsType || _context.TypeAliases.ContainsKey(typeOrAlias.Alias);
         if (!macro.IsValid)
             return; // keep the original C text in the generated comment
 
         macro.Expression = Serialize(expression);
         macro.IsConst = IsConst(expression);
+        // C casts truncate; in a C# constant a narrowing cast that changes the value is a compile error
+        if (macro.IsConst && ContainsCast(expression))
+            macro.Expression = $"unchecked({macro.Expression})";
         CollectDependencies(expression, macro.Dependencies);
     }
+
+    private static bool ContainsCast(IExpression expression) => expression switch
+    {
+        CastExpression => true,
+        BinaryExpression e => ContainsCast(e.Left) || ContainsCast(e.Right),
+        UnaryExpression e => ContainsCast(e.Operand),
+        ConditionalExpression e => ContainsCast(e.Condition) || ContainsCast(e.WhenTrue) || ContainsCast(e.WhenFalse),
+        CallExpression e => e.Arguments.Any(ContainsCast),
+        _ => false
+    };
 
     private void CollectDependencies(IExpression expression, HashSet<string> dependencies)
     {
@@ -396,8 +435,10 @@ internal class MacroPostProcessor
         ConditionalExpression e => IsConst(e.Condition) && IsConst(e.WhenTrue) && IsConst(e.WhenFalse),
         CastExpression e => IsConst(e.Operand),
         CallExpression _ => false,
-        VariableExpression e => _macroExpressionMap.TryGetValue(e.Name, out IExpression nested) && nested != null &&
-                                IsConst(nested),
+        // enum items are inlined as their numeric value by Rewrite, so they are constants too
+        VariableExpression e => _context.WellKnownEnumItems.ContainsKey(e.Name) ||
+                                e.Name.Length > 0 && (char.IsDigit(e.Name[0]) || e.Name[0] == '-') ||
+                                (_macroExpressionMap.TryGetValue(e.Name, out IExpression nested) && nested != null && IsConst(nested)),
         ConstantExpression _ => true,
         _ => throw new NotSupportedException()
     };

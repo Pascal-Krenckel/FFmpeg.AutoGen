@@ -123,6 +123,7 @@ namespace FFmpeg.AutoGen.ClangMacroParser.Test
         [DataRow("(a")]
         [DataRow("a = 1")]
         [DataRow("x[0]")]
+        [DataRow("63.1.101")]
         [DataRow("")]
         public void Unsupported(string expression) =>
             Assert.ThrowsExactly<NotSupportedException>(() => Parser.Parse(expression));

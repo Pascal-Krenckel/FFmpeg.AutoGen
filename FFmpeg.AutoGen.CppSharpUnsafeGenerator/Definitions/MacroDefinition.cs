@@ -5,7 +5,11 @@ namespace FFmpeg.AutoGen.CppSharpUnsafeGenerator.Definitions;
 
 internal record MacroDefinition : IDefinition, ICanGenerateXmlDoc
 {
+    /// <summary>The C# expression, or the C text while the macro isn't processed or can't be translated.</summary>
     public string Expression { get; set; }
+
+    /// <summary>The replacement text as written in the header.</summary>
+    public string SourceExpression { get; init; }
 
     /// <summary>
     /// Whether the #define is function-like, i.e. its name is directly followed by '('.

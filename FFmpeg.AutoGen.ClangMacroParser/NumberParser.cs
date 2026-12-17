@@ -27,8 +27,8 @@ namespace FFmpeg.AutoGen.ClangMacroParser
         private static object ParseDecimal(string body, string suffix)
         {
             if (suffix.IndexOfAny(new[] { 'f', 'F' }) >= 0)
-                return float.Parse(body, NumberStyles.Float, CultureInfo.InvariantCulture);
-            return double.Parse(body, NumberStyles.Float, CultureInfo.InvariantCulture);
+                return float.TryParse(body, NumberStyles.Float, CultureInfo.InvariantCulture, out var f) ? f : throw new NotSupportedException($"Invalid number: {body}{suffix}");
+            return double.TryParse(body, NumberStyles.Float, CultureInfo.InvariantCulture, out var d) ? d : throw new NotSupportedException($"Invalid number: {body}{suffix}");
         }
 
         private static object ParseInteger(string value, int radix)

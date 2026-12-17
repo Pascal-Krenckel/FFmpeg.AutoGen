@@ -16,7 +16,7 @@ internal sealed class MacrosGenerator : GeneratorBase<MacroDefinition>
 
     /// <summary>
     /// Sorted by name, except that a macro always comes after the macros it refers to: static readonly fields are
-    /// initialized in declaration order, so a field declared before one it uses would read its default value.
+    /// initialized in declaration order, so a static readonly field declared before one it uses would read its default value.
     /// </summary>
     protected override IEnumerable<MacroDefinition> Query(IEnumerable<MacroDefinition> definitions)
     {
@@ -53,10 +53,9 @@ internal sealed class MacrosGenerator : GeneratorBase<MacroDefinition>
         }
         else if (macro.IsValid)
         {
-            // Not const: a const is copied into every assembly that uses it, so a new FFmpeg version
-            // with a changed value would need all consumers to be recompiled.
             this.WriteSummary(macro);
-            WriteLine($"public static readonly {macro.TypeName} {macro.Name} = {macro.Expression};");
+            string constOrStatic = macro.IsConst ? "const" : "static readonly";
+            WriteLine($"public {constOrStatic} {macro.TypeName} {macro.Name} = {macro.Expression};");
         }
         else
             WriteLine($"// public static {macro.Name} = {macro.Expression};");

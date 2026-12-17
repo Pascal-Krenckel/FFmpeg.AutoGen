@@ -22,6 +22,7 @@ internal class MacroProcessor
             {
                 Name = macro.Name,
                 Expression = macro.Expression,
+                SourceExpression = macro.Expression,
                 IsFunctionLike = IsFunctionLike(translationUnit, macro.Name)
             };
             _context.AddDefinition(macroDefinition);
