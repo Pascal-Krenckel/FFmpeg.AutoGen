@@ -3,7 +3,8 @@
     <!-- Each project needs its own package id, or NuGet restore fails with "Ambiguous project name".
          FFmpeg.AutoGen -> FFmpegDotNet._AutoGen, FFmpeg.AutoGen.Abstractions -> FFmpegDotNet._AutoGen.Abstractions, ... -->
     <PackageId>$(MSBuildProjectName.Replace('FFmpeg.AutoGen', 'FFmpegDotNet._AutoGen'))</PackageId>
-    <Version>8.1.0.0</Version>
+    <!-- Single source of the version for every project: <FFmpeg version>.<bindings revision> -->
+    <Version>9.1.0.0</Version>
     <Authors>Pascal-Krenckel</Authors>
     <Product>FFmpeg._AutoGen</Product>
     <Copyright>Copyright © Pascal Krenckel. All rights reserved.</Copyright>

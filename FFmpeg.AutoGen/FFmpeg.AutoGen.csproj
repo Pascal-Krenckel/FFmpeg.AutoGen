@@ -4,6 +4,18 @@
 		<TargetFrameworks>net8.0;net9.0;net10.0;netstandard2.1;netstandard2.0</TargetFrameworks>
 		<TargetFrameworks Condition="$([MSBuild]::VersionGreaterThanOrEquals('$(NETCoreSdkVersion)', '11.0'))">$(TargetFrameworks);net11.0</TargetFrameworks>
 		<PackageReleaseNotes>
+			--- 9.1.0 ---
+			Bindings for FFmpeg 9.1.
+			Breaking: recompile code that uses this package. 224 macros that were static readonly are now const,
+			and the fixed-array Span conversions take their operand by reference (in).
+			Breaking: the duplicate func/func_func types are gone; AVCodecContext.execute/execute2 and AVFilterGraph.execute
+			use _AVCodecContext_execute_func_param_func etc.
+			Fixed: AV_CH_LAYOUT_5POINT0 and other layouts built from later macros were 0; *_IDENT strings were truncated.
+			Fixed: fixed-array Span conversions returned dangling spans; IFixedPtrArray.UpdateFrom did nothing.
+			New: function-like macros (FFMAX, FFALIGN, ...) as methods. null for a const char* parameter picks the string overload.
+			New: callback structs convert explicitly from unmanaged function pointers (.NET 5+);
+			av_log_set_callback_callback_str gives the log callback byte* strings on every target.
+
 			--- 9.0.1.2 ---
 			Added net11.0 target framework for .NET 11 support.
 
@@ -40,7 +52,6 @@
 		<SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
 		<Title>FFmpeg._AutoGen</Title>
 		<Product>FFmpeg._AutoGen</Product>
-		<Version>9.0.1.2</Version>
 	</PropertyGroup>
 
 	<ItemGroup>
