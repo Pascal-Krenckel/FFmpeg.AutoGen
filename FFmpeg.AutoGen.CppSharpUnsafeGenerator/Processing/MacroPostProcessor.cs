@@ -95,6 +95,95 @@ internal class MacroPostProcessor
 
         foreach (MacroDefinition macro in macros)
             Process(macro);
+
+        var validMacros = macros.Where(m => m.IsValid).ToDictionary(m => m.Name);
+        foreach (MacroDefinition macro in macros)
+        {
+            if (functionLikeMacros.TryGetValue(macro.Name, out FunctionLikeMacro functionLikeMacro) &&
+                !_context.WellKnownMacros.ContainsKey(macro.Name) && !_context.HandWrittenMacros.Contains(macro.Name))
+                ProcessFunctionLike(macro, functionLikeMacro, expander, validMacros);
+        }
+    }
+
+    // A function-like macro gets one overload per parameter type that its body can be translated for.
+    private static readonly MacroValueType[] OverloadParameterTypes =
+        [MacroValueType.Int, MacroValueType.UInt, MacroValueType.Long, MacroValueType.ULong, MacroValueType.Double];
+
+    private void ProcessFunctionLike(MacroDefinition macro, FunctionLikeMacro functionLikeMacro, MacroExpander expander,
+        IReadOnlyDictionary<string, MacroDefinition> validMacros)
+    {
+        if (functionLikeMacro.IsVariadic || functionLikeMacro.Body.Count == 0)
+            return;
+
+        // A macro that ignores its parameters (e.g. AV_HAS_STD_ATTRIBUTE) is compiler feature probing, not a function.
+        if (functionLikeMacro.Parameters.Count > 0 &&
+            !functionLikeMacro.Body.Any(t => t.IsIdentifier() && functionLikeMacro.Parameters.Contains(t.Value)))
+            return;
+
+        IExpression body;
+        try
+        {
+            IReadOnlyList<Token> expanded = expander.Expand(functionLikeMacro.Body);
+
+            // Stringified or pasted parameters (AV_STRINGIFY, AV_GLUE) work on the argument's text, which a method never sees.
+            if (expanded.Count(t => t.IsString()) != functionLikeMacro.Body.Count(t => t.IsString()) ||
+                functionLikeMacro.Body.Any(t => t.IsOperator("#") || t.IsOperator("##")))
+                return;
+
+            body = ClangMacroParser.Parser.Parse(expanded);
+        }
+        catch (NotSupportedException e)
+        {
+            Trace.TraceError($"Cannot parse function-like macro {functionLikeMacro}: {e.Message}");
+            return;
+        }
+
+        (string Code, MacroValueType Type)? ResolveVariable(string name)
+        {
+            if (_context.WellKnownEnumItems.TryGetValue(name, out string value))
+            {
+                if (int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out _)) return (value, MacroValueType.Int);
+                if (long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out _)) return ($"{value}L", MacroValueType.Long);
+                if (ulong.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out _)) return ($"{value}UL", MacroValueType.ULong);
+                return null;
+            }
+
+            if (validMacros.TryGetValue(name, out MacroDefinition constant) && MacroFunctionTranslator.FromCSharp(constant.TypeName) is { } type)
+                return (name, type);
+            return null;
+        }
+
+        MacroValueType? ResolveCall(string name) =>
+            _context.WellKnownMacros.TryGetValue(name, out TypeOrAlias type) && type.IsType ? MacroFunctionTranslator.FromCSharp(type.ToString()) : null;
+
+        MacroValueType? ResolveCastType(string typeName)
+        {
+            TypeOrAlias type = GetTypeAlias(typeName);
+            return type.IsType ? MacroFunctionTranslator.FromCSharp(type.ToString()) : null;
+        }
+
+        var signatures = new HashSet<string>();
+        IEnumerable<MacroValueType> parameterTypes = functionLikeMacro.Parameters.Count == 0 ? [MacroValueType.Int] : OverloadParameterTypes;
+        foreach (MacroValueType parameterType in parameterTypes)
+        {
+            var parameters = functionLikeMacro.Parameters.ToDictionary(p => p, _ => parameterType);
+            try
+            {
+                (string code, MacroValueType returnType) =
+                    new MacroFunctionTranslator(parameters, ResolveVariable, ResolveCall, ResolveCastType).Translate(body);
+
+                var parameterList = functionLikeMacro.Parameters.Select(p => (MacroFunctionTranslator.ToCSharp(parameterType), p)).ToArray();
+                if (signatures.Add(string.Join(",", parameterList.Select(p => p.Item1))))
+                    macro.Overloads.Add(new MacroFunctionOverload(MacroFunctionTranslator.ToCSharp(returnType), parameterList, code));
+            }
+            catch (NotSupportedException e)
+            {
+                Trace.TraceInformation($"Function-like macro {macro.Name} has no {parameterType} overload: {e.Message}");
+            }
+        }
+
+        if (macro.Overloads.Count > 0)
+            macro.Content = $"{functionLikeMacro.Name}({string.Join(", ", functionLikeMacro.Parameters)}) {CleanUp(string.Join(" ", functionLikeMacro.Body.Select(t => t.Spelling)))}";
     }
 
     private void Process(MacroDefinition macro)
@@ -118,6 +207,36 @@ internal class MacroPostProcessor
 
         macro.Expression = Serialize(expression);
         macro.IsConst = IsConst(expression);
+        CollectDependencies(expression, macro.Dependencies);
+    }
+
+    private void CollectDependencies(IExpression expression, HashSet<string> dependencies)
+    {
+        switch (expression)
+        {
+            case BinaryExpression e:
+                CollectDependencies(e.Left, dependencies);
+                CollectDependencies(e.Right, dependencies);
+                break;
+            case UnaryExpression e:
+                CollectDependencies(e.Operand, dependencies);
+                break;
+            case ConditionalExpression e:
+                CollectDependencies(e.Condition, dependencies);
+                CollectDependencies(e.WhenTrue, dependencies);
+                CollectDependencies(e.WhenFalse, dependencies);
+                break;
+            case CastExpression e:
+                CollectDependencies(e.Operand, dependencies);
+                break;
+            case CallExpression e:
+                foreach (IExpression argument in e.Arguments)
+                    CollectDependencies(argument, dependencies);
+                break;
+            case VariableExpression e when _macroExpressionMap.ContainsKey(e.Name):
+                _ = dependencies.Add(e.Name);
+                break;
+        }
     }
 
     private static string CleanUp(string expression)

@@ -10,6 +10,9 @@ internal sealed record ProcessingContext
     public Dictionary<string, TypeOrAlias> TypeAliases { get; init; } = [];
     public Dictionary<string, TypeOrAlias> WellKnownMacros { get; init; } = [];
     public Dictionary<string, string> WellKnownEnumItems { get; init; } = [];
+
+    /// <summary>Function-like macros that have a hand written C# implementation, so no methods are generated for them.</summary>
+    public HashSet<string> HandWrittenMacros { get; init; } = [];
     public Dictionary<string, FunctionExport> FunctionExportMap { get; init; } = [];
     public List<IDefinition> Definitions { get; init; } = [];
     public bool NoCustomStringMarshal { get; init; } = false;

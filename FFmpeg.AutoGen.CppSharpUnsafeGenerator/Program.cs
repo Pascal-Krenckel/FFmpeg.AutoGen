@@ -51,6 +51,7 @@ internal class Program
                 { "_FMAX", typeof(long) },
                 { "_LMAX", typeof(long) }
             },
+            HandWrittenMacros = ["AVERROR", "AV_VERSION_DOT"],
             FunctionExportMap = functionExports
                 .GroupBy(x => x.Name)
                 .Select(x => x.First()) // Eliminate duplicated names
