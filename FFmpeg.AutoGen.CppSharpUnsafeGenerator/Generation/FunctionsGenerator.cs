@@ -1,4 +1,4 @@
-﻿using FFmpeg.AutoGen.CppSharpUnsafeGenerator.Definitions;
+using FFmpeg.AutoGen.CppSharpUnsafeGenerator.Definitions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -110,6 +110,10 @@ internal sealed partial class FunctionsGenerator : GeneratorBase<ExportFunctionD
         Array.ForEach(function.Parameters, p => this.WriteParam(p, p.Name));
         this.WriteReturnComment(function);
         this.WriteObsoletion(function);
+        // Functions with const char* parameters get a string and a byte* overload. Without a priority a
+        // null argument matches both and the call does not compile (CS0121), so prefer the string one.
+        if (function.Parameters.Any(p => p.Type.Name == "string"))
+            WriteLine("[System.Runtime.CompilerServices.OverloadResolutionPriority(1)]");
         WriteLine($"public static {function.ReturnType.Name} {function.Name}({parameters}) => vectors.{function.DelegateName}({parameterNames});");
         WriteLine();
 

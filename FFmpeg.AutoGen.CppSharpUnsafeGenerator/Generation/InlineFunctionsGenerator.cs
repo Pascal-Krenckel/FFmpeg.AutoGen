@@ -1,4 +1,4 @@
-﻿using FFmpeg.AutoGen.CppSharpUnsafeGenerator.Definitions;
+using FFmpeg.AutoGen.CppSharpUnsafeGenerator.Definitions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -35,8 +35,9 @@ internal sealed class InlineFunctionsGenerator : GeneratorBase<InlineFunctionDef
         this.WriteObsoletion(function);
         WriteAggressiveInlining();
         WriteLine($"public static {function.ReturnType.Name} {function.Name}({parameters})");
-        var lines = this.Context.ExistingInlineFunctionMap[function.Name]
-            .Body.Split(new[] { '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries).ToList();
+        // function.Body is the hand-ported C# body when the C body is unchanged (see RewriteFunctionBody),
+        // otherwise it is the new C body, which needs porting by hand.
+        var lines = function.Body.Split(new[] { '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries).ToList();
         lines.ForEach(WriteLineWithoutIntent);
         WriteLine($"// original body hash: {function.OriginalBodyHash}");
         WriteLine();
@@ -44,8 +45,14 @@ internal sealed class InlineFunctionsGenerator : GeneratorBase<InlineFunctionDef
 
     private void WriteAggressiveInlining() => WriteLine("[MethodImpl(MethodImplOptions.AggressiveInlining)]");
 
-    private InlineFunctionDefinition RewriteFunctionBody(InlineFunctionDefinition function) =>
-        Context.ExistingInlineFunctionMap.TryGetValue(function.Name, out var existing) && function.OriginalBodyHash == existing.OriginalBodyHash
-            ? function with { Body = existing.Body }
-            : function;
+    private InlineFunctionDefinition RewriteFunctionBody(InlineFunctionDefinition function)
+    {
+        if (Context.ExistingInlineFunctionMap.TryGetValue(function.Name, out var existing) && function.OriginalBodyHash == existing.OriginalBodyHash)
+            return function with { Body = existing.Body };
+
+        Console.WriteLine(existing == null
+            ? $"Inline function {function.Name} is new: port its C body to C# by hand."
+            : $"Inline function {function.Name} changed in C: port its new body to C# by hand.");
+        return function;
+    }
 }

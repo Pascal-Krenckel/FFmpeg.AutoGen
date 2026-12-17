@@ -68,20 +68,20 @@ internal class Program
         Console.WriteLine($"muxed {packetCount} packets into {Mp4Path}");
     }
 
-    private static void ConfigureHWDecoder(out AVHWDeviceType HWtype)
+    private static void ConfigureHWDecoder(out _AVHWDeviceType HWtype)
     {
-        HWtype = AVHWDeviceType.AV_HWDEVICE_TYPE_NONE;
+        HWtype = _AVHWDeviceType.AV_HWDEVICE_TYPE_NONE;
         Console.WriteLine("Use hardware acceleration for decoding?[n]");
         var key = Console.ReadLine();
-        var availableHWDecoders = new Dictionary<int, AVHWDeviceType>();
+        var availableHWDecoders = new Dictionary<int, _AVHWDeviceType>();
 
         if (key == "y")
         {
             Console.WriteLine("Select hardware decoder:");
-            var type = AVHWDeviceType.AV_HWDEVICE_TYPE_NONE;
+            var type = _AVHWDeviceType.AV_HWDEVICE_TYPE_NONE;
             var number = 0;
 
-            while ((type = ffmpeg.av_hwdevice_iterate_types(type)) != AVHWDeviceType.AV_HWDEVICE_TYPE_NONE)
+            while ((type = ffmpeg.av_hwdevice_iterate_types(type)) != _AVHWDeviceType.AV_HWDEVICE_TYPE_NONE)
             {
                 Console.WriteLine($"{++number}. {type}");
                 availableHWDecoders.Add(number, type);
@@ -90,12 +90,12 @@ internal class Program
             if (availableHWDecoders.Count == 0)
             {
                 Console.WriteLine("Your system have no hardware decoders.");
-                HWtype = AVHWDeviceType.AV_HWDEVICE_TYPE_NONE;
+                HWtype = _AVHWDeviceType.AV_HWDEVICE_TYPE_NONE;
                 return;
             }
 
             var decoderNumber = availableHWDecoders
-                .SingleOrDefault(t => t.Value == AVHWDeviceType.AV_HWDEVICE_TYPE_DXVA2).Key;
+                .SingleOrDefault(t => t.Value == _AVHWDeviceType.AV_HWDEVICE_TYPE_DXVA2).Key;
             if (decoderNumber == 0)
                 decoderNumber = availableHWDecoders.First().Key;
             Console.WriteLine($"Selected [{decoderNumber}]");
@@ -127,7 +127,7 @@ internal class Program
         ffmpeg.av_log_set_callback(logCallback);
     }
 
-    private static unsafe void DecodeAllFramesToImages(AVHWDeviceType HWDevice)
+    private static unsafe void DecodeAllFramesToImages(_AVHWDeviceType HWDevice)
     {
         using var vsd = new VideoStreamDecoder(SampleVideoUrl, HWDevice);
 
@@ -138,11 +138,11 @@ internal class Program
              Console.WriteLine($"{x.Key} = {x.Value}");
 
         var sourceSize = vsd.FrameSize;
-        var sourcePixelFormat = HWDevice == AVHWDeviceType.AV_HWDEVICE_TYPE_NONE
+        var sourcePixelFormat = HWDevice == _AVHWDeviceType.AV_HWDEVICE_TYPE_NONE
             ? vsd.PixelFormat
             : GetHWPixelFormat(HWDevice);
         var destinationSize = sourceSize;
-        var destinationPixelFormat = AVPixelFormat.@AV_PIX_FMT_BGRA;
+        var destinationPixelFormat = _AVPixelFormat.@AV_PIX_FMT_BGRA;
         using var vfc = new VideoFrameConverter(sourceSize, sourcePixelFormat, destinationSize, destinationPixelFormat);
 
         var frameNumber = 0;
@@ -158,22 +158,22 @@ internal class Program
         }
     }
 
-    private static AVPixelFormat GetHWPixelFormat(AVHWDeviceType hWDevice)
+    private static _AVPixelFormat GetHWPixelFormat(_AVHWDeviceType hWDevice)
     {
         return hWDevice switch
         {
-            AVHWDeviceType.AV_HWDEVICE_TYPE_NONE => AVPixelFormat.AV_PIX_FMT_NONE,
-            AVHWDeviceType.AV_HWDEVICE_TYPE_VDPAU => AVPixelFormat.AV_PIX_FMT_VDPAU,
-            AVHWDeviceType.AV_HWDEVICE_TYPE_CUDA => AVPixelFormat.AV_PIX_FMT_CUDA,
-            AVHWDeviceType.AV_HWDEVICE_TYPE_VAAPI => AVPixelFormat.AV_PIX_FMT_VAAPI,
-            AVHWDeviceType.AV_HWDEVICE_TYPE_DXVA2 => AVPixelFormat.AV_PIX_FMT_NV12,
-            AVHWDeviceType.AV_HWDEVICE_TYPE_QSV => AVPixelFormat.AV_PIX_FMT_QSV,
-            AVHWDeviceType.AV_HWDEVICE_TYPE_VIDEOTOOLBOX => AVPixelFormat.AV_PIX_FMT_VIDEOTOOLBOX,
-            AVHWDeviceType.AV_HWDEVICE_TYPE_D3D11VA => AVPixelFormat.AV_PIX_FMT_NV12,
-            AVHWDeviceType.AV_HWDEVICE_TYPE_DRM => AVPixelFormat.AV_PIX_FMT_DRM_PRIME,
-            AVHWDeviceType.AV_HWDEVICE_TYPE_OPENCL => AVPixelFormat.AV_PIX_FMT_OPENCL,
-            AVHWDeviceType.AV_HWDEVICE_TYPE_MEDIACODEC => AVPixelFormat.AV_PIX_FMT_MEDIACODEC,
-            _ => AVPixelFormat.AV_PIX_FMT_NONE
+            _AVHWDeviceType.AV_HWDEVICE_TYPE_NONE => _AVPixelFormat.AV_PIX_FMT_NONE,
+            _AVHWDeviceType.AV_HWDEVICE_TYPE_VDPAU => _AVPixelFormat.AV_PIX_FMT_VDPAU,
+            _AVHWDeviceType.AV_HWDEVICE_TYPE_CUDA => _AVPixelFormat.AV_PIX_FMT_CUDA,
+            _AVHWDeviceType.AV_HWDEVICE_TYPE_VAAPI => _AVPixelFormat.AV_PIX_FMT_VAAPI,
+            _AVHWDeviceType.AV_HWDEVICE_TYPE_DXVA2 => _AVPixelFormat.AV_PIX_FMT_NV12,
+            _AVHWDeviceType.AV_HWDEVICE_TYPE_QSV => _AVPixelFormat.AV_PIX_FMT_QSV,
+            _AVHWDeviceType.AV_HWDEVICE_TYPE_VIDEOTOOLBOX => _AVPixelFormat.AV_PIX_FMT_VIDEOTOOLBOX,
+            _AVHWDeviceType.AV_HWDEVICE_TYPE_D3D11VA => _AVPixelFormat.AV_PIX_FMT_NV12,
+            _AVHWDeviceType.AV_HWDEVICE_TYPE_DRM => _AVPixelFormat.AV_PIX_FMT_DRM_PRIME,
+            _AVHWDeviceType.AV_HWDEVICE_TYPE_OPENCL => _AVPixelFormat.AV_PIX_FMT_OPENCL,
+            _AVHWDeviceType.AV_HWDEVICE_TYPE_MEDIACODEC => _AVPixelFormat.AV_PIX_FMT_MEDIACODEC,
+            _ => _AVPixelFormat.AV_PIX_FMT_NONE
         };
     }
 
@@ -185,9 +185,9 @@ internal class Program
         var outputFileName = H264Path;
         var fps = FramesPerSecond;
         var sourceSize = new Size(fistFrameImage.Width, fistFrameImage.Height);
-        var sourcePixelFormat = AVPixelFormat.@AV_PIX_FMT_BGRA;
+        var sourcePixelFormat = _AVPixelFormat.@AV_PIX_FMT_BGRA;
         var destinationSize = sourceSize;
-        var destinationPixelFormat = AVPixelFormat.AV_PIX_FMT_YUV420P;
+        var destinationPixelFormat = _AVPixelFormat.AV_PIX_FMT_YUV420P;
         using var vfc = new VideoFrameConverter(sourceSize, sourcePixelFormat, destinationSize, destinationPixelFormat);
 
         using var fs = File.Open(outputFileName, FileMode.Create);
@@ -204,7 +204,7 @@ internal class Program
             {
                 var data = new byte_ptr8 { [0] = pBitmapData };
                 var linesize = new int8 { [0] = bitmapData.Length / sourceSize.Height };
-                var frame = new AVFrame
+                var frame = new _AVFrame
                 {
                     data = data,
                     linesize = linesize,
@@ -222,7 +222,7 @@ internal class Program
         vse.Drain();
     }
 
-    private static unsafe void WriteFrame(AVFrame convertedFrame, int frameNumber)
+    private static unsafe void WriteFrame(_AVFrame convertedFrame, int frameNumber)
     {
         var imageInfo = new SKImageInfo(convertedFrame.width, convertedFrame.height, SKColorType.Bgra8888, SKAlphaType.Opaque);
         using var bitmap = new SKBitmap();

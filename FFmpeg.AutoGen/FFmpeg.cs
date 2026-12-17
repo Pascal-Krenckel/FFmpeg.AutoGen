@@ -50,12 +50,6 @@ public static partial class ffmpeg
     public static int FFERRTAG<T1, T2, T3, T4>(T1 a, T2 b, T3 c, T4 d)
         => -MKTAG(a, b, c, d);
 
-    public static int FFALIGN(int x, int a) => (x + a - 1) & ~(a - 1);
-    public static uint FFALIGN(uint x, uint a) => (x + a - 1) & ~(a - 1);
-
-    public static long FFALIGN(long x, long a) => (x + a - 1) & ~(a - 1);
-    public static ulong FFALIGN(ulong x, ulong a) => (x + a - 1) & ~(a - 1);
-
     public static int AV_VERSION_INT<T1, T2, T3>(T1 a, T2 b, T3 c) =>
         (Convert.ToInt32(a) << 16) | (Convert.ToInt32(b) << 8) | Convert.ToInt32(c);
 

@@ -7,10 +7,10 @@ namespace FFmpeg.AutoGen.Example;
 
 public sealed unsafe class VideoConverter : IDisposable
 {
-    private readonly SwsContext* _pConvertContext;
+    private readonly _SwsContext* _pConvertContext;
 
-    public VideoConverter(Size sourceSize, AVPixelFormat sourcePixelFormat,
-        Size destinationSize, AVPixelFormat destinationPixelFormat)
+    public VideoConverter(Size sourceSize, _AVPixelFormat sourcePixelFormat,
+        Size destinationSize, _AVPixelFormat destinationPixelFormat)
     {
         _pConvertContext = ffmpeg.sws_getContext(sourceSize.Width,
             sourceSize.Height,
@@ -18,7 +18,7 @@ public sealed unsafe class VideoConverter : IDisposable
             destinationSize.Width,
             destinationSize.Height,
             destinationPixelFormat,
-            (int)SwsFlags.SWS_FAST_BILINEAR,
+            (int)_SwsFlags.SWS_FAST_BILINEAR,
             null,
             null,
             null);
@@ -46,19 +46,19 @@ public sealed unsafe class VideoConverter : IDisposable
     {
     }
 
-    public AVFrame Convert(AVFrame sourceFrame)
+    public _AVFrame Convert(_AVFrame sourceFrame)
     {
         var dstData = new byte_ptr4();
         var dstLinesize = new int4();
 
         ffmpeg.sws_scale(_pConvertContext,
-            sourceFrame.data,
-            sourceFrame.linesize,
+            sourceFrame.data.ToArray(),
+            sourceFrame.linesize.ToArray(),
             0,
             sourceFrame.height,
-            dstData,
-            dstLinesize);
+            dstData.ToArray(),
+            dstLinesize.ToArray());
 
-        return new AVFrame();
+        return new _AVFrame();
     }
 }

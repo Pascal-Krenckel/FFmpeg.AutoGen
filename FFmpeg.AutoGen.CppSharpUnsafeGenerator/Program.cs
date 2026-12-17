@@ -1,4 +1,4 @@
-﻿using CppSharp.AST;
+using CppSharp.AST;
 using FFmpeg.AutoGen.CppSharpUnsafeGenerator.Definitions;
 using FFmpeg.AutoGen.CppSharpUnsafeGenerator.Generation;
 using FFmpeg.AutoGen.CppSharpUnsafeGenerator.Processing;
@@ -31,7 +31,7 @@ internal class Program
 
 
 
-        List<ASTContext> astContexts = [.. Parse([options.FFmpegIncludesDir], [cuda, openCL, vulkan]).Where(c => c != null)];
+        List<ASTContext> astContexts = [.. Parse([options.FFmpegIncludesDir], [cuda, openCL, vulkan], options.WindowsHeaders).Where(c => c != null)];
 
         // process
         FunctionExport[] functionExports = [.. FunctionExportHelper.LoadFunctionExports(options.FFmpegBinDir)];
@@ -62,7 +62,7 @@ internal class Program
         astContexts.ForEach(processor.Process);
 
         // generate files
-        IEnumerable<InlineFunctionDefinition> inlineFunctions = ExistingInlineFunctionsHelper.LoadInlineFunctions(Path.Combine(options.SolutionDir, "FFmpeg.AutoGen/generated/FFmpeg.functions.inline.g.cs"));
+        IEnumerable<InlineFunctionDefinition> inlineFunctions = ExistingInlineFunctionsHelper.LoadInlineFunctions(Path.Combine(options.SolutionDir, "FFmpeg.AutoGen", "generated", $"{options.TypeName}.functions.inline.g.cs"));
         GenerationContext generationContext = new()
         {
             Namespace = options.Namespace,
@@ -86,12 +86,13 @@ internal class Program
     }
 
 
-    private static IEnumerable<ASTContext> Parse(string[] includesDirs, string[] systemDirs)
+    private static IEnumerable<ASTContext> Parse(string[] includesDirs, string[] systemDirs, string windowsIncludeDir)
     {
         Parser p = new()
         {
             IncludeDirs = includesDirs,
             SystemIncludeDirs = systemDirs,
+            WindowsIncludeDir = windowsIncludeDir,
             Defines = ["__STDC_CONSTANT_MACROS"],
 
         };
@@ -151,7 +152,7 @@ internal class Program
         GenerationContext context = baseContext with
         {
             IsLegacyGenerationOn = true,
-            OutputDir = Path.Combine(baseContext.SolutionDir, @"FFmpeg.AutoGen\generated")
+            OutputDir = Path.Combine(baseContext.SolutionDir, "FFmpeg.AutoGen", "generated")
         };
 
         LibrariesGenerator.Generate($"{context.TypeName}.libraries.g.cs", context);
@@ -171,7 +172,7 @@ internal class Program
         GenerationContext context = baseContext with
         {
             Namespace = $"{baseContext.Namespace}.Abstractions",
-            OutputDir = Path.Combine(baseContext.SolutionDir, @"FFmpeg.AutoGen.Abstractions\generated")
+            OutputDir = Path.Combine(baseContext.SolutionDir, "FFmpeg.AutoGen.Abstractions", "generated")
         };
 
         MacrosGenerator.Generate($"{context.TypeName}.macros.g.cs", context);
@@ -190,7 +191,7 @@ internal class Program
         {
             Namespace = $"{baseContext.Namespace}.Bindings.StaticallyLinked",
             TypeName = "StaticallyLinkedBindings",
-            OutputDir = Path.Combine(baseContext.SolutionDir, @"FFmpeg.AutoGen.Bindings.StaticallyLinked\generated")
+            OutputDir = Path.Combine(baseContext.SolutionDir, "FFmpeg.AutoGen.Bindings.StaticallyLinked", "generated")
         };
         FunctionsGenerator.GenerateStaticallyLinked("StaticallyLinkedBindings.g.cs", context);
     }
@@ -201,7 +202,7 @@ internal class Program
         {
             Namespace = $"{baseContext.Namespace}.Bindings.DynamicallyLinked",
             TypeName = "DynamicallyLinkedBindings",
-            OutputDir = Path.Combine(baseContext.SolutionDir, @"FFmpeg.AutoGen.Bindings.DynamicallyLinked\generated")
+            OutputDir = Path.Combine(baseContext.SolutionDir, "FFmpeg.AutoGen.Bindings.DynamicallyLinked", "generated")
         };
 
         FunctionsGenerator.GenerateDynamicallyLinked("DynamicallyLinkedBindings.g.cs", context);
@@ -213,7 +214,7 @@ internal class Program
         {
             Namespace = $"{baseContext.Namespace}.Bindings.DynamicallyLoaded",
             TypeName = "DynamicallyLoadedBindings",
-            OutputDir = Path.Combine(baseContext.SolutionDir, @"FFmpeg.AutoGen.Bindings.DynamicallyLoaded\generated")
+            OutputDir = Path.Combine(baseContext.SolutionDir, "FFmpeg.AutoGen.Bindings.DynamicallyLoaded", "generated")
         };
 
         LibrariesGenerator.Generate("DynamicallyLoadedBindings.libraries.g.cs", context);

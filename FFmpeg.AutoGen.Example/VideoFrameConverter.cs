@@ -11,10 +11,10 @@ public sealed unsafe class VideoFrameConverter : IDisposable
     private readonly Size _destinationSize;
     private readonly byte_ptr4 _dstData;
     private readonly int4 _dstLinesize;
-    private readonly SwsContext* _pConvertContext;
+    private readonly _SwsContext* _pConvertContext;
 
-    public VideoFrameConverter(Size sourceSize, AVPixelFormat sourcePixelFormat,
-        Size destinationSize, AVPixelFormat destinationPixelFormat)
+    public VideoFrameConverter(Size sourceSize, _AVPixelFormat sourcePixelFormat,
+        Size destinationSize, _AVPixelFormat destinationPixelFormat)
     {
         _destinationSize = destinationSize;
 
@@ -24,7 +24,7 @@ public sealed unsafe class VideoFrameConverter : IDisposable
             destinationSize.Width,
             destinationSize.Height,
             destinationPixelFormat,
-            (int)SwsFlags.SWS_FAST_BILINEAR,
+            (int)_SwsFlags.SWS_FAST_BILINEAR,
             null,
             null,
             null);
@@ -54,22 +54,22 @@ public sealed unsafe class VideoFrameConverter : IDisposable
         ffmpeg.sws_freeContext(_pConvertContext);
     }
 
-    public AVFrame Convert(AVFrame sourceFrame)
+    public _AVFrame Convert(_AVFrame sourceFrame)
     {
         ffmpeg.sws_scale(_pConvertContext,
-            sourceFrame.data,
-            sourceFrame.linesize,
+            sourceFrame.data.ToArray(),
+            sourceFrame.linesize.ToArray(),
             0,
             sourceFrame.height,
-            _dstData,
-            _dstLinesize);
+            _dstData.ToArray(),
+            _dstLinesize.ToArray());
 
         var data = new byte_ptr8();
-        data.UpdateFrom(_dstData);
+        data.UpdateFrom(_dstData.ToArray());
         var linesize = new int8();
-        linesize.UpdateFrom(_dstLinesize);
+        linesize.UpdateFrom(_dstLinesize.ToArray());
 
-        return new AVFrame
+        return new _AVFrame
         {
             data = data,
             linesize = linesize,

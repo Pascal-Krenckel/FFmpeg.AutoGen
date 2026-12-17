@@ -1,4 +1,4 @@
-﻿using FFmpeg.AutoGen.CppSharpUnsafeGenerator.Definitions;
+using FFmpeg.AutoGen.CppSharpUnsafeGenerator.Definitions;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -61,16 +61,12 @@ internal sealed class FixedArraysGenerator : GeneratorBase<FixedArrayDefinition>
             else
                 WriteComplexFixedArray(elementTypeName, length);
 
-            if (!array.IsPointer)
-            {               
-                WriteLine($"public static implicit operator Span<{elementTypeName}>({arrayName} array) => array.AsSpan();");
-                WriteLine($"public static implicit operator ReadOnlySpan<{elementTypeName}>({arrayName} array) => array.AsReadOnlySpan();");
-            }
-            else
-            {
-                WriteLine($"public static implicit operator Span<IntPtr>({arrayName} array) => array.AsSpan();");
-                WriteLine($"public static implicit operator ReadOnlySpan<IntPtr>({arrayName} array) => array.AsReadOnlySpan();");
-            }
+            // The operand is a copy that lives on the operator's own stack frame, so a span over it would
+            // dangle as soon as the operator returns. Copy the elements into a managed array instead.
+            // (Call AsSpan() on the field itself to get a span without copying.)
+            string spanElementTypeName = array.IsPointer ? "IntPtr" : elementTypeName;
+            WriteLine($"public static implicit operator Span<{spanElementTypeName}>({arrayName} array) => array.AsSpan().ToArray();");
+            WriteLine($"public static implicit operator ReadOnlySpan<{spanElementTypeName}>({arrayName} array) => array.AsReadOnlySpan().ToArray();");
 
             WriteLine("private static void CheckIndex(int index)");
             using (BeginBlock())
@@ -195,10 +191,8 @@ internal sealed class FixedArraysGenerator : GeneratorBase<FixedArrayDefinition>
         using (BeginBlock())
         {
             WriteLine($"int length = Math.Min(array.Length, Length);");
-            if (!explicitInterface)
-                WriteLine($"for(int i = 0; i < length; i++) this[i] = array[i];");
-            else
-                WriteLine($"for(int i = 0; i < length; i++) ((IFixedPtrArray)this)[i] = array[i];");
+            // Write through a pointer: casting this to IFixedPtrArray would box a copy, so the writes would be lost.
+            WriteLine($"fixed(void* ptr = &_0) for(int i = 0; i < length; i++) *((void**)ptr + i) = array[i];");
 
         }
         WriteLine("[EditorBrowsable(EditorBrowsableState.Never)]");

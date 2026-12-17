@@ -17,8 +17,8 @@ namespace FFmpeg.AutoGen.Example;
 public sealed unsafe class Mp4Muxer : IDisposable
 {
     private readonly int _fps;
-    private AVFormatContext* _pInputContext;
-    private AVFormatContext* _pOutputContext;
+    private _AVFormatContext* _pInputContext;
+    private _AVFormatContext* _pOutputContext;
     private int _streamIndex;
 
     public Mp4Muxer(string inputPath, string outputPath, int fps)
@@ -27,7 +27,7 @@ public sealed unsafe class Mp4Muxer : IDisposable
 
         try
         {
-            AVFormatContext* pInputContext = null;
+            _AVFormatContext* pInputContext = null;
             ffmpeg.avformat_open_input(&pInputContext, inputPath, null, null).ThrowExceptionIfError();
             _pInputContext = pInputContext;
             ffmpeg.avformat_find_stream_info(_pInputContext, null).ThrowExceptionIfError();
@@ -35,7 +35,7 @@ public sealed unsafe class Mp4Muxer : IDisposable
             if (_pInputContext->nb_streams == 0)
                 throw new InvalidOperationException($"No streams found in {inputPath}.");
 
-            AVFormatContext* pOutputContext = null;
+            _AVFormatContext* pOutputContext = null;
             ffmpeg.avformat_alloc_output_context2(&pOutputContext, null, null, outputPath).ThrowExceptionIfError();
             _pOutputContext = pOutputContext;
 
@@ -45,10 +45,10 @@ public sealed unsafe class Mp4Muxer : IDisposable
 
             ffmpeg.avcodec_parameters_copy(pOutputStream->codecpar, pInputStream->codecpar).ThrowExceptionIfError();
             pOutputStream->codecpar->codec_tag = 0;
-            pOutputStream->time_base = new AVRational { num = 1, den = fps };
+            pOutputStream->time_base = new _AVRational { num = 1, den = fps };
             _streamIndex = pOutputStream->index;
 
-            AVIOContext* pIoContext = null;
+            _AVIOContext* pIoContext = null;
             ffmpeg.avio_open2(&pIoContext, outputPath, ffmpeg.AVIO_FLAG_WRITE, null, null).ThrowExceptionIfError();
             _pOutputContext->pb = pIoContext;
 
@@ -72,7 +72,7 @@ public sealed unsafe class Mp4Muxer : IDisposable
         {
             if (_pOutputContext->pb != null)
             {
-                AVIOContext* pIoContext = _pOutputContext->pb;
+                _AVIOContext* pIoContext = _pOutputContext->pb;
                 ffmpeg.avio_closep(&pIoContext);
                 _pOutputContext->pb = null;
             }
@@ -83,7 +83,7 @@ public sealed unsafe class Mp4Muxer : IDisposable
 
         if (_pInputContext != null)
         {
-            AVFormatContext* pInputContext = _pInputContext;
+            _AVFormatContext* pInputContext = _pInputContext;
             ffmpeg.avformat_close_input(&pInputContext);
             _pInputContext = null;
         }
@@ -96,7 +96,7 @@ public sealed unsafe class Mp4Muxer : IDisposable
         ffmpeg.avformat_write_header(_pOutputContext, null).ThrowExceptionIfError();
 
         // write_header is free to change the time base, so the real one is only known now.
-        var sourceTimeBase = new AVRational { num = 1, den = _fps };
+        var sourceTimeBase = new _AVRational { num = 1, den = _fps };
         var targetTimeBase = _pOutputContext->streams[_streamIndex]->time_base;
 
         var pPacket = ffmpeg.av_packet_alloc();

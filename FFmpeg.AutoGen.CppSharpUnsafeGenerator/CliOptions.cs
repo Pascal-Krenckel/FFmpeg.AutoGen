@@ -1,4 +1,4 @@
-﻿using CommandLine;
+using CommandLine;
 using System;
 using System.IO;
 
@@ -77,6 +77,11 @@ public class CliOptions
     [Option("vulkan", Default = null, HelpText = "Path to vulkan include dir")]
     public string Vulkan { get; set; }
 
+    [Option("windows-headers", Default = null,
+        HelpText = "Only when not running on Windows: path to the MinGW-w64 include dir used in place of the Windows SDK " +
+                   "(default: /usr/x86_64-w64-mingw32/include or /usr/share/mingw-w64/include).")]
+    public string WindowsHeaders { get; set; }
+
     public static CliOptions ParseArgumentsStrict(string[] args)
     {
         ParserResult<CliOptions> result = CommandLine.Parser.Default.ParseArguments<CliOptions>(args);
@@ -103,6 +108,9 @@ public class CliOptions
             FFmpegBinDir = Path.Combine(FFmpegDir, "bin/x64");
             FFmpegDir = null;
         }
+
+        if (!OperatingSystem.IsWindows() && string.IsNullOrWhiteSpace(WindowsHeaders))
+            WindowsHeaders = Array.Find(["/usr/x86_64-w64-mingw32/include", "/usr/share/mingw-w64/include"], Directory.Exists);
 
         // Fail if required options are not specified
         if (string.IsNullOrWhiteSpace(FFmpegBinDir))

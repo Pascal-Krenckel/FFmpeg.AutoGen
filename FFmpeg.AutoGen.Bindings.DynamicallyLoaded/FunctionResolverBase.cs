@@ -72,7 +72,7 @@ public abstract class FunctionResolverBase : IFunctionResolver
                 .ToList()
                 .ForEach(n => GetOrLoadLibrary(n, false));
 
-            var version = ffmpeg.LibraryVersionMap[libraryName];
+            var version = DynamicallyLoadedBindings.LibraryVersionMap[libraryName];
             var nativeLibraryName = GetNativeLibraryName(libraryName, version);
             var libraryPath = FindLibrary(nativeLibraryName) ?? FindLibrary(libraryName);
 
@@ -81,21 +81,21 @@ public abstract class FunctionResolverBase : IFunctionResolver
             if (ptr != IntPtr.Zero)
             {
                 _loadedLibraries.Add(libraryName, ptr);
-                var version_delegate = (Func<uint>)typeof(ffmpeg).GetMethod($"{libraryName}_version").CreateDelegate(typeof(Func<uint>));
+                var version_delegate = (Func<uint>)typeof(FFmpeg.AutoGen.Abstractions.ffmpeg).GetMethod($"{libraryName}_version").CreateDelegate(typeof(Func<uint>));
 
                 if ((version_delegate() >> 16) != version)
                 {
                     _ = _loadedLibraries.Remove(libraryName);
                     if (throwOnError)
                         throw new DllNotFoundException(
-                            $"Unable to load DLL '{libraryName}.{version} under {ffmpeg.RootPath}': The found library has the wrong version.");
+                            $"Unable to load DLL '{libraryName}.{version} under {DynamicallyLoadedBindings.LibrariesPath}': The found library has the wrong version.");
 
                 }
             }
             else if (throwOnError)
             {
                 throw new DllNotFoundException(
-                    $"Unable to load DLL '{libraryName}.{version} under {ffmpeg.RootPath}': The specified module could not be found.");
+                    $"Unable to load DLL '{libraryName}.{version} under {DynamicallyLoadedBindings.LibrariesPath}': The specified module could not be found.");
             }
 
             return ptr;
@@ -105,9 +105,9 @@ public abstract class FunctionResolverBase : IFunctionResolver
     private string FindLibrary(string libraryName)
     {
         IEnumerable<string> dirs = [];
-        if (!string.IsNullOrEmpty(ffmpeg.RootPath))
+        if (!string.IsNullOrEmpty(DynamicallyLoadedBindings.LibrariesPath))
         {
-            dirs = (ffmpeg.RootPath.Split([';'], options: StringSplitOptions.RemoveEmptyEntries).Select(Environment.ExpandEnvironmentVariables));
+            dirs = (DynamicallyLoadedBindings.LibrariesPath.Split([';'], options: StringSplitOptions.RemoveEmptyEntries).Select(Environment.ExpandEnvironmentVariables));
         }
         else
         {
