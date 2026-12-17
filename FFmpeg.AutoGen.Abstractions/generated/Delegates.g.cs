@@ -63,7 +63,7 @@ public unsafe struct _AVCodecContext_draw_horiz_band_func
 }
 
 [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-public unsafe delegate int _AVCodecContext_execute (_AVCodecContext* @c, func_func @func, void* @arg2, int* @ret, int @count, int @size);
+public unsafe delegate int _AVCodecContext_execute (_AVCodecContext* @c, _AVCodecContext_execute_func_param_func @func, void* @arg2, int* @ret, int @count, int @size);
 public unsafe struct _AVCodecContext_execute_func
 {
     public IntPtr Pointer;
@@ -71,11 +71,27 @@ public unsafe struct _AVCodecContext_execute_func
 }
 
 [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-public unsafe delegate int _AVCodecContext_execute2 (_AVCodecContext* @c, func_func @func, void* @arg2, int* @ret, int @count);
+public unsafe delegate int _AVCodecContext_execute_func_param (_AVCodecContext* @c2, void* @arg);
+public unsafe struct _AVCodecContext_execute_func_param_func
+{
+    public IntPtr Pointer;
+    public static implicit operator _AVCodecContext_execute_func_param_func(_AVCodecContext_execute_func_param func) => new _AVCodecContext_execute_func_param_func { Pointer = func == null ? IntPtr.Zero : Marshal.GetFunctionPointerForDelegate(func) };
+}
+
+[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+public unsafe delegate int _AVCodecContext_execute2 (_AVCodecContext* @c, _AVCodecContext_execute2_func_param_func @func, void* @arg2, int* @ret, int @count);
 public unsafe struct _AVCodecContext_execute2_func
 {
     public IntPtr Pointer;
     public static implicit operator _AVCodecContext_execute2_func(_AVCodecContext_execute2 func) => new _AVCodecContext_execute2_func { Pointer = func == null ? IntPtr.Zero : Marshal.GetFunctionPointerForDelegate(func) };
+}
+
+[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+public unsafe delegate int _AVCodecContext_execute2_func_param (_AVCodecContext* @c2, void* @arg, int @jobnr, int @threadnr);
+public unsafe struct _AVCodecContext_execute2_func_param_func
+{
+    public IntPtr Pointer;
+    public static implicit operator _AVCodecContext_execute2_func_param_func(_AVCodecContext_execute2_func_param func) => new _AVCodecContext_execute2_func_param_func { Pointer = func == null ? IntPtr.Zero : Marshal.GetFunctionPointerForDelegate(func) };
 }
 
 [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
@@ -135,11 +151,19 @@ public unsafe struct _AVD3D12VADeviceContext_unlock_func
 }
 
 [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-public unsafe delegate int _AVFilterGraph_execute (_AVFilterContext* @ctx, func_func @func, void* @arg, int* @ret, int @nb_jobs);
+public unsafe delegate int _AVFilterGraph_execute (_AVFilterContext* @ctx, _AVFilterGraph_execute_func_param_func @func, void* @arg, int* @ret, int @nb_jobs);
 public unsafe struct _AVFilterGraph_execute_func
 {
     public IntPtr Pointer;
     public static implicit operator _AVFilterGraph_execute_func(_AVFilterGraph_execute func) => new _AVFilterGraph_execute_func { Pointer = func == null ? IntPtr.Zero : Marshal.GetFunctionPointerForDelegate(func) };
+}
+
+[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+public unsafe delegate int _AVFilterGraph_execute_func_param (_AVFilterContext* @ctx, void* @arg, int @jobnr, int @nb_jobs);
+public unsafe struct _AVFilterGraph_execute_func_param_func
+{
+    public IntPtr Pointer;
+    public static implicit operator _AVFilterGraph_execute_func_param_func(_AVFilterGraph_execute_func_param func) => new _AVFilterGraph_execute_func_param_func { Pointer = func == null ? IntPtr.Zero : Marshal.GetFunctionPointerForDelegate(func) };
 }
 
 [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
@@ -400,29 +424,5 @@ public unsafe struct avio_alloc_context_write_packet_func
 {
     public IntPtr Pointer;
     public static implicit operator avio_alloc_context_write_packet_func(avio_alloc_context_write_packet func) => new avio_alloc_context_write_packet_func { Pointer = func == null ? IntPtr.Zero : Marshal.GetFunctionPointerForDelegate(func) };
-}
-
-[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-public unsafe delegate int func (_AVCodecContext* @c2, void* @arg);
-public unsafe struct func_func
-{
-    public IntPtr Pointer;
-    public static implicit operator func_func(func func) => new func_func { Pointer = func == null ? IntPtr.Zero : Marshal.GetFunctionPointerForDelegate(func) };
-}
-
-[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-public unsafe delegate int func (_AVCodecContext* @c2, void* @arg, int @jobnr, int @threadnr);
-public unsafe struct func_func
-{
-    public IntPtr Pointer;
-    public static implicit operator func_func(func func) => new func_func { Pointer = func == null ? IntPtr.Zero : Marshal.GetFunctionPointerForDelegate(func) };
-}
-
-[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-public unsafe delegate int func (_AVFilterContext* @ctx, void* @arg, int @jobnr, int @nb_jobs);
-public unsafe struct func_func
-{
-    public IntPtr Pointer;
-    public static implicit operator func_func(func func) => new func_func { Pointer = func == null ? IntPtr.Zero : Marshal.GetFunctionPointerForDelegate(func) };
 }
 

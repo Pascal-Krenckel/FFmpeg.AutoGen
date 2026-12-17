@@ -94,7 +94,7 @@ internal class FunctionProcessor
             Name = $"{name}_func",
             FunctionName = name,
             ReturnType = GetDelegateReturnType(functionType.ReturnType.Type, name),
-            Parameters = functionType.Parameters.Select(GetParameter).ToArray()
+            Parameters = functionType.Parameters.Select((x, i) => GetDelegateParameter(x, i, name)).ToArray()
         };
         _context.AddDefinition(@delegate);
 
@@ -111,10 +111,16 @@ internal class FunctionProcessor
             ? new TypeDefinition { Name = "byte*" }
             : GetReturnType(type, name);
 
-    private FunctionParameter GetParameter(Parameter parameter, int position)
+    private FunctionParameter GetDelegateParameter(Parameter parameter, int position, string delegateName)
     {
         string name = string.IsNullOrEmpty(parameter.Name) ? $"p{position}" : parameter.Name;
-        TypeDefinition parameterType = GetParameterType(parameter.Type, name);
+        // Types that are declared inline in a callback's signature (for example the
+        // int (*func)(AVCodecContext *c2, void *arg) parameter of AVCodecContext::execute)
+        // have no name of their own. Name them after the owning callback and the parameter,
+        // so that callbacks of different structs do not all end up as the same "func" type.
+        // The "_param" suffix keeps the name apart from the owning callback's own
+        // "<name>_func" pointer struct.
+        TypeDefinition parameterType = GetParameterType(parameter.Type, $"{delegateName}_{name}_param");
         return new FunctionParameter
         {
             Name = name,
