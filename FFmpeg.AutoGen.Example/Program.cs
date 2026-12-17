@@ -124,7 +124,7 @@ internal class Program
             Console.ResetColor();
         };
 
-        ffmpeg.av_log_set_callback(logCallback);
+        ffmpeg.av_log_set_callback((av_log_set_callback_callback_func)logCallback);
     }
 
     private static unsafe void DecodeAllFramesToImages(_AVHWDeviceType HWDevice)
