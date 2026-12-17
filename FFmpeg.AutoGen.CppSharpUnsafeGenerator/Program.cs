@@ -74,6 +74,8 @@ internal class Program
                 .ToDictionary(x => x.LibraryName, x => x.LibraryVersion),
             Definitions = [.. processingContext.Definitions],
             ExistingInlineFunctionMap = inlineFunctions.ToDictionary(f => f.Name),
+            // Runs for every log line, and its fmt is only useful passed on with the va_list to av_log_format_line.
+            PointerDelegateNames = ["av_log_set_callback_callback"],
             SolutionDir = options.SolutionDir,
             FileHeader = options.FileHeader,
         };

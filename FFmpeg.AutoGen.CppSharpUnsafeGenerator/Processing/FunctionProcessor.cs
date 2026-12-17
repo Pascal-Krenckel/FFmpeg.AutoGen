@@ -94,8 +94,13 @@ internal class FunctionProcessor
             Name = $"{name}_func",
             FunctionName = name,
             ReturnType = GetDelegateReturnType(functionType.ReturnType.Type, name),
-            Parameters = functionType.Parameters.Select((x, i) => GetDelegateParameter(x, i, name)).ToArray()
+            Parameters = functionType.Parameters.Select((x, i) => GetDelegateParameter(x, i, name, useString: true)).ToArray()
         };
+        // Remember the byte* form of const char* parameters for the function pointer conversion of the
+        // _func struct: marshalling a string on every call is wasted work when the callback only passes
+        // it on, e.g. an av_log callback handing fmt and its va_list to av_log_format_line.
+        if (@delegate.Parameters.Any(p => p.Type.Name == "string"))
+            @delegate = @delegate with { PointerParameters = functionType.Parameters.Select((x, i) => GetDelegateParameter(x, i, name, useString: false)).ToArray() };
         _context.AddDefinition(@delegate);
 
         return @delegate;
@@ -111,7 +116,7 @@ internal class FunctionProcessor
             ? new TypeDefinition { Name = "byte*" }
             : GetReturnType(type, name);
 
-    private FunctionParameter GetDelegateParameter(Parameter parameter, int position, string delegateName)
+    private FunctionParameter GetDelegateParameter(Parameter parameter, int position, string delegateName, bool useString)
     {
         string name = string.IsNullOrEmpty(parameter.Name) ? $"p{position}" : parameter.Name;
         // Types that are declared inline in a callback's signature (for example the
@@ -120,7 +125,7 @@ internal class FunctionProcessor
         // so that callbacks of different structs do not all end up as the same "func" type.
         // The "_param" suffix keeps the name apart from the owning callback's own
         // "<name>_func" pointer struct.
-        TypeDefinition parameterType = GetParameterType(parameter.Type, $"{delegateName}_{name}_param");
+        TypeDefinition parameterType = GetParameterType(parameter.Type, $"{delegateName}_{name}_param", useString);
         return new FunctionParameter
         {
             Name = name,
