@@ -68,6 +68,13 @@ Steps to generate:
 - Run ```FFmpeg.AutoGen.CppSharpUnsafeGenerator;```
 - All files with extension ```*.g.cs```  in ```FFmpeg.AutoGen``` project will be regenerated.
 
+Generating on Linux (needs the .NET 10 SDK):
+- Install the MinGW-w64 headers, which stand in for the Windows SDK: `apt install mingw-w64-x86-64-dev`.
+  `hwcontext_d3d12va.h` needs `d3d12video.h`, which ships with MinGW-w64 12 or later; pass a newer include folder with `--windows-headers` if your distribution's is older.
+- Download a Windows shared build (`ffmpeg-*-win64-*-shared.zip`) from [FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds/releases): the generator reads the export tables of its DLLs, so the Windows DLLs work on any OS.
+- Run `dotnet run --project FFmpeg.AutoGen.CppSharpUnsafeGenerator -c Release -- -h <build>/include -b <build>/bin`,
+  adding `--cuda`, `--opencl` and `--vulkan` include folders to generate the hardware context bindings.
+
 ## License
 
 Copyright © 2025 Ruslan Balanukhin (Rationale One)  

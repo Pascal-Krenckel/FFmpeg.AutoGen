@@ -80,11 +80,11 @@ if ($LASTEXITCODE -ne 0) {
 
 Write-Host "`nPackages to be published:" -ForegroundColor Cyan
 $packages = @(
-    ".\FFmpeg.AutoGen\bin\Release\FFmpeg.AutoGen.$packageVersion.nupkg",
-    ".\FFmpeg.AutoGen.Abstractions\bin\Release\FFmpeg.AutoGen.Abstractions.$packageVersion.nupkg",
-    ".\FFmpeg.AutoGen.Bindings.DynamicallyLinked\bin\Release\FFmpeg.AutoGen.Bindings.DynamicallyLinked.$packageVersion.nupkg",
-    ".\FFmpeg.AutoGen.Bindings.DynamicallyLoaded\bin\Release\FFmpeg.AutoGen.Bindings.DynamicallyLoaded.$packageVersion.nupkg",
-    ".\FFmpeg.AutoGen.Bindings.StaticallyLinked\bin\Release\FFmpeg.AutoGen.Bindings.StaticallyLinked.$packageVersion.nupkg"
+    ".\FFmpeg.AutoGen\bin\Release\FFmpegDotNet._AutoGen.$packageVersion.nupkg",
+    ".\FFmpeg.AutoGen.Abstractions\bin\Release\FFmpegDotNet._AutoGen.Abstractions.$packageVersion.nupkg",
+    ".\FFmpeg.AutoGen.Bindings.DynamicallyLinked\bin\Release\FFmpegDotNet._AutoGen.Bindings.DynamicallyLinked.$packageVersion.nupkg",
+    ".\FFmpeg.AutoGen.Bindings.DynamicallyLoaded\bin\Release\FFmpegDotNet._AutoGen.Bindings.DynamicallyLoaded.$packageVersion.nupkg",
+    ".\FFmpeg.AutoGen.Bindings.StaticallyLinked\bin\Release\FFmpegDotNet._AutoGen.Bindings.StaticallyLinked.$packageVersion.nupkg"
 )
 
 foreach ($pkg in $packages) {

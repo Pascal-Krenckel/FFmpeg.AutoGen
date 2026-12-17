@@ -1,4 +1,4 @@
-﻿using CppSharp.AST;
+using CppSharp.AST;
 using CppSharp.AST.Extensions;
 using FFmpeg.AutoGen.CppSharpUnsafeGenerator.Definitions;
 using System;
@@ -77,10 +77,14 @@ internal class EnumerationProcessor
         if (_context.Definitions.Any(d => d.Name == name))
             return;
 
+        // MSVC always gives a C enum the type int. GCC-style targets (used when generating off Windows)
+        // pick unsigned int when no value is negative; map that back so the output is the same everywhere.
+        PrimitiveType primitiveType = enumeration.BuiltinType.Type == PrimitiveType.UInt ? PrimitiveType.Int : enumeration.BuiltinType.Type;
+
         var definition = new EnumerationDefinition
         {
             Name = name,
-            TypeName = TypeHelper.GetTypeName(enumeration.Type),
+            TypeName = TypeHelper.GetTypeName(new BuiltinType(primitiveType)),
             Content = enumeration.Comment?.BriefText,
             Obsoletion = ObsoletionHelper.CreateObsoletion(enumeration),
             Items = enumeration.Items
@@ -88,7 +92,7 @@ internal class EnumerationProcessor
                     new EnumerationItem
                     {
                         Name = x.Name,
-                        Value = ConvertValue(x.Value, enumeration.BuiltinType.Type).ToString(),
+                        Value = ConvertValue(x.Value, primitiveType).ToString(),
                         Content = x.Comment?.BriefText
                     })
                 .ToArray()

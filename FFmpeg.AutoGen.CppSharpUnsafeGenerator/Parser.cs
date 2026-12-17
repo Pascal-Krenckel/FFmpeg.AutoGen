@@ -3,6 +3,8 @@ using CppSharp.AST;
 using CppSharp.Parser;
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using ClangParser = CppSharp.ClangParser;
 
 namespace FFmpeg.AutoGen.CppSharpUnsafeGenerator;
@@ -14,6 +16,9 @@ internal sealed class Parser
     public string[] Defines { get; init; } = [];
     public string[] IncludeDirs { get; init; } = [];
     public string[] SystemIncludeDirs { get; init; } = [];
+
+    /// <summary>Windows SDK compatible headers (MinGW-w64), used when not running on Windows.</summary>
+    public string? WindowsIncludeDir { get; init; }
     
     public ASTContext? Parse(bool throwOnError, params string[] sourceFiles)
     {
@@ -62,11 +67,34 @@ internal sealed class Parser
             LanguageVersion = LanguageVersion.C99_GNU
         };
 
-        parserOptions.SetupMSVC(VisualStudioVersion.VS2019);
+        if (OperatingSystem.IsWindows())
+        {
+            parserOptions.SetupMSVC(VisualStudioVersion.VS2019);
+        }
+        else
+        {
+            // The bindings describe the Windows x64 ABI (for example a 32-bit C long), and some headers
+            // (hwcontext_dxva2.h, hwcontext_d3d11va.h, ...) need the Windows SDK. Off Windows, parse for a
+            // Windows target against the MinGW-w64 headers instead of the host's own C library.
+            if (string.IsNullOrWhiteSpace(WindowsIncludeDir) || !Directory.Exists(WindowsIncludeDir))
+                throw new InvalidOperationException(
+                    "Generating off Windows needs the MinGW-w64 headers (e.g. 'apt install mingw-w64-x86-64-dev'). " +
+                    "Pass their include folder with --windows-headers if it is not found automatically.");
 
-        foreach (var includeDir in IncludeDirs)
+            parserOptions.TargetTriple = "x86_64-w64-windows-gnu";
+            parserOptions.AddArguments("-fgnuc-version=4.2.1"); // MinGW headers need __GNUC__
+            parserOptions.NoBuiltinIncludes = true;
+            parserOptions.NoStandardIncludes = true;
+            parserOptions.AddSystemIncludeDirs(parserOptions.BuiltinsDir);
+            parserOptions.AddSystemIncludeDirs(WindowsIncludeDir);
+            parserOptions.AddDefines("_UCRT"); // FFmpeg-Builds link the Universal CRT, whose FILE differs from msvcrt's
+        }
+
+        // Optional directories (--cuda, --opencl, --vulkan) are null when not given; passing null
+        // to the native parser crashes it ("basic_string::_M_construct null not valid").
+        foreach (var includeDir in IncludeDirs.Where(d => !string.IsNullOrWhiteSpace(d)))
             parserOptions.AddIncludeDirs(includeDir);
-        foreach (var systemInclude in SystemIncludeDirs)
+        foreach (var systemInclude in SystemIncludeDirs.Where(d => !string.IsNullOrWhiteSpace(d)))
             parserOptions.AddSystemIncludeDirs(systemInclude);
 
         foreach (var define in Defines)

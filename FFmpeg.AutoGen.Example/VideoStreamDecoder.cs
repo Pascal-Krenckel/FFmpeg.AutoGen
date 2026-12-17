@@ -8,27 +8,27 @@ namespace FFmpeg.AutoGen.Example;
 
 public sealed unsafe class VideoStreamDecoder : IDisposable
 {
-    private readonly AVCodecContext* _pCodecContext;
-    private readonly AVFormatContext* _pFormatContext;
-    private readonly AVFrame* _pFrame;
-    private readonly AVPacket* _pPacket;
-    private readonly AVFrame* _receivedFrame;
+    private readonly _AVCodecContext* _pCodecContext;
+    private readonly _AVFormatContext* _pFormatContext;
+    private readonly _AVFrame* _pFrame;
+    private readonly _AVPacket* _pPacket;
+    private readonly _AVFrame* _receivedFrame;
     private readonly int _streamIndex;
 
-    public VideoStreamDecoder(string url, AVHWDeviceType HWDeviceType = AVHWDeviceType.AV_HWDEVICE_TYPE_NONE)
+    public VideoStreamDecoder(string url, _AVHWDeviceType HWDeviceType = _AVHWDeviceType.AV_HWDEVICE_TYPE_NONE)
     {
         _pFormatContext = ffmpeg.avformat_alloc_context();
         _receivedFrame = ffmpeg.av_frame_alloc();
         var pFormatContext = _pFormatContext;
         ffmpeg.avformat_open_input(&pFormatContext, url, null, null).ThrowExceptionIfError();
         ffmpeg.avformat_find_stream_info(_pFormatContext, null).ThrowExceptionIfError();
-        AVCodec* codec = null;
+        _AVCodec* codec = null;
         _streamIndex = ffmpeg
-            .av_find_best_stream(_pFormatContext, AVMediaType.AVMEDIA_TYPE_VIDEO, -1, -1, &codec, 0)
+            .av_find_best_stream(_pFormatContext, _AVMediaType.AVMEDIA_TYPE_VIDEO, -1, -1, &codec, 0)
             .ThrowExceptionIfError();
         _pCodecContext = ffmpeg.avcodec_alloc_context3(codec);
 
-        if (HWDeviceType != AVHWDeviceType.AV_HWDEVICE_TYPE_NONE)
+        if (HWDeviceType != _AVHWDeviceType.AV_HWDEVICE_TYPE_NONE)
         {
             ffmpeg.av_hwdevice_ctx_create(&_pCodecContext->hw_device_ctx, HWDeviceType, null, null, 0)
                 .ThrowExceptionIfError();
@@ -48,7 +48,7 @@ public sealed unsafe class VideoStreamDecoder : IDisposable
 
     public string CodecName { get; }
     public Size FrameSize { get; }
-    public AVPixelFormat PixelFormat { get; }
+    public _AVPixelFormat PixelFormat { get; }
 
     public void Dispose()
     {
@@ -58,13 +58,13 @@ public sealed unsafe class VideoStreamDecoder : IDisposable
         var pPacket = _pPacket;
         ffmpeg.av_packet_free(&pPacket);
 
-        AVCodecContext** @avctx = stackalloc[] { _pCodecContext };
+        _AVCodecContext** @avctx = stackalloc[] { _pCodecContext };
         ffmpeg.avcodec_free_context(@avctx);
         var pFormatContext = _pFormatContext;
         ffmpeg.avformat_close_input(&pFormatContext);
     }
 
-    public bool TryDecodeNextFrame(out AVFrame frame)
+    public bool TryDecodeNextFrame(out _AVFrame frame)
     {
         ffmpeg.av_frame_unref(_pFrame);
         ffmpeg.av_frame_unref(_receivedFrame);
@@ -113,7 +113,7 @@ public sealed unsafe class VideoStreamDecoder : IDisposable
 
     public IReadOnlyDictionary<string, string> GetContextInfo()
     {
-        AVDictionaryEntry* tag = null;
+        _AVDictionaryEntry* tag = null;
         var result = new Dictionary<string, string>();
 
         while ((tag = ffmpeg.av_dict_get(_pFormatContext->metadata, "", tag, ffmpeg.AV_DICT_IGNORE_SUFFIX)) != null)

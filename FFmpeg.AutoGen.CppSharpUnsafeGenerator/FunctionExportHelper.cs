@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
-using System.Runtime.InteropServices;
+using System.Reflection.Metadata;
+using System.Reflection.PortableExecutable;
+using System.Text;
 
 namespace FFmpeg.AutoGen.CppSharpUnsafeGenerator;
 
@@ -16,60 +17,63 @@ internal static class FunctionExportHelper
         {
             string libraryFullName = Path.GetFileNameWithoutExtension(libraryPath);
             string[] libraryNameParts = libraryFullName.Split('-');
-            string libraryName = libraryNameParts[0];
-            int libraryVersion = int.Parse(libraryNameParts[1]);
 
-            IEnumerable<string> exports = GetExports(libraryPath);
-            foreach (string export in exports)
+            // Only FFmpeg libraries are named <name>-<major version>.dll; skip anything else
+            // that happens to be in the folder (for example a dependency DLL).
+            if (libraryNameParts.Length != 2 || !int.TryParse(libraryNameParts[1], out int libraryVersion))
+            {
+                Console.WriteLine($"Skipping '{Path.GetFileName(libraryPath)}': not named <library>-<version>.dll.");
+                continue;
+            }
+
+            string libraryName = libraryNameParts[0];
+
+            foreach (string export in GetExports(libraryPath))
                 yield return new FunctionExport { LibraryName = libraryName, LibraryVersion = libraryVersion, Name = export };
         }
     }
 
-    private static IEnumerable<string> GetExports(string library)
+    /// <summary>
+    ///     Reads the names in the export table of a PE (Windows DLL) file.
+    ///     Uses only managed code, so it works on every OS and needs no dbghelp.dll.
+    /// </summary>
+    internal static IEnumerable<string> GetExports(string library)
     {
-        nint hCurrentProcess = Process.GetCurrentProcess().Handle;
+        using FileStream stream = File.OpenRead(library);
+        using var reader = new PEReader(stream);
 
-        if (!SymInitialize(hCurrentProcess, null, false))
-            throw new Exception("SymInitialize failed.");
+        PEHeader header = reader.PEHeaders.PEHeader ?? throw new InvalidOperationException($"'{library}' has no PE header.");
+        DirectoryEntry exportDirectory = header.ExportTableDirectory;
+        if (exportDirectory.RelativeVirtualAddress == 0 || exportDirectory.Size == 0)
+            return [];
 
-        try
+        PEMemoryBlock exportBlock = reader.GetSectionData(exportDirectory.RelativeVirtualAddress);
+        BlobReader exportTable = exportBlock.GetReader();
+
+        // IMAGE_EXPORT_DIRECTORY: NumberOfNames at offset 24, AddressOfNames at offset 32.
+        exportTable.Offset = 24;
+        int numberOfNames = exportTable.ReadInt32();
+        exportTable.Offset = 32;
+        int addressOfNames = exportTable.ReadInt32();
+
+        BlobReader nameTable = reader.GetSectionData(addressOfNames).GetReader();
+        var exports = new List<string>(numberOfNames);
+        for (var i = 0; i < numberOfNames; i++)
         {
-            ulong baseOfDll = SymLoadModuleEx(hCurrentProcess, IntPtr.Zero, library, null, 0, 0, IntPtr.Zero, 0);
-            if (baseOfDll == 0)
-                throw new Exception($"SymLoadModuleEx failed for {library}.");
-
-            var exports = new List<string>();
-
-            bool EnumSyms(string name, ulong address, uint size, IntPtr context)
-            {
-                exports.Add(name);
-                return true;
-            }
-
-            return !SymEnumerateSymbols64(hCurrentProcess, baseOfDll, EnumSyms, IntPtr.Zero)
-                ? throw new Exception("SymEnumerateSymbols64 failed.")
-                : (IEnumerable<string>)exports;
+            int nameRva = nameTable.ReadInt32();
+            exports.Add(ReadAsciiZ(reader, nameRva));
         }
-        finally
-        {
-            _ = SymCleanup(hCurrentProcess);
-        }
+
+        return exports;
     }
 
-    [DllImport("dbghelp", SetLastError = true, CharSet = CharSet.Unicode)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool SymInitialize(IntPtr hProcess, string userSearchPath, [MarshalAs(UnmanagedType.Bool)] bool fInvadeProcess);
-
-    [DllImport("dbghelp", SetLastError = true, CharSet = CharSet.Unicode)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool SymCleanup(IntPtr hProcess);
-
-    [DllImport("dbghelp", SetLastError = true, CharSet = CharSet.Unicode)]
-    private static extern ulong SymLoadModuleEx(IntPtr hProcess, IntPtr hFile, string imageName, string moduleName, long baseOfDll, int dllSize, IntPtr data, int flags);
-
-    [DllImport("dbghelp", SetLastError = true, CharSet = CharSet.Unicode)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool SymEnumerateSymbols64(IntPtr hProcess, ulong baseOfDll, SymEnumerateSymbolsProc64 enumSymbolsCallback, IntPtr userContext);
-
-    private delegate bool SymEnumerateSymbolsProc64(string symbolName, ulong symbolAddress, uint symbolSize, IntPtr userContext);
+    private static unsafe string ReadAsciiZ(PEReader reader, int rva)
+    {
+        PEMemoryBlock block = reader.GetSectionData(rva);
+        byte* start = block.Pointer;
+        var length = 0;
+        while (length < block.Length && start[length] != 0)
+            length++;
+        return Encoding.ASCII.GetString(start, length);
+    }
 }

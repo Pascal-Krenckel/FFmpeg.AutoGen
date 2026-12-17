@@ -11,8 +11,8 @@ public sealed unsafe class H264VideoStreamEncoder : IDisposable
     private readonly int _linesizeU;
     private readonly int _linesizeV;
     private readonly int _linesizeY;
-    private readonly AVCodec* _pCodec;
-    private readonly AVCodecContext* _pCodecContext;
+    private readonly _AVCodec* _pCodec;
+    private readonly _AVCodecContext* _pCodecContext;
     private readonly Stream _stream;
     private readonly int _uSize;
     private readonly int _ySize;
@@ -22,15 +22,15 @@ public sealed unsafe class H264VideoStreamEncoder : IDisposable
         _stream = stream;
         _frameSize = frameSize;
 
-        var codecId = AVCodecID.AV_CODEC_ID_H264;
+        var codecId = _AVCodecID.AV_CODEC_ID_H264;
         _pCodec = ffmpeg.avcodec_find_encoder(codecId);
         if (_pCodec == null) throw new InvalidOperationException("Codec not found.");
 
         _pCodecContext = ffmpeg.avcodec_alloc_context3(_pCodec);
         _pCodecContext->width = frameSize.Width;
         _pCodecContext->height = frameSize.Height;
-        _pCodecContext->time_base = new AVRational { num = 1, den = fps };
-        _pCodecContext->pix_fmt = AVPixelFormat.AV_PIX_FMT_YUV420P;
+        _pCodecContext->time_base = new _AVRational { num = 1, den = fps };
+        _pCodecContext->pix_fmt = _AVPixelFormat.AV_PIX_FMT_YUV420P;
 
         // The elementary stream carries no timestamps, so whoever wraps it into a container
         // can only number the packets as they come. B-frames would make decode order differ
@@ -55,7 +55,7 @@ public sealed unsafe class H264VideoStreamEncoder : IDisposable
         ffmpeg.av_free(_pCodecContext);
     }
 
-    public void Encode(AVFrame frame)
+    public void Encode(_AVFrame frame)
     {
         if (frame.format != (int)_pCodecContext->pix_fmt)
             throw new ArgumentException("Invalid pixel format.", nameof(frame));
@@ -80,7 +80,7 @@ public sealed unsafe class H264VideoStreamEncoder : IDisposable
             ffmpeg.avcodec_send_frame(_pCodecContext, &frame).ThrowExceptionIfError();
 
             // From https://ffmpeg.org/doxygen/4.1/group__lavc__encdec.html:
-            // For encoding, call avcodec_receive_packet().  On success, it will return an AVPacket with a compressed frame.
+            // For encoding, call avcodec_receive_packet().  On success, it will return an _AVPacket with a compressed frame.
             // Repeat this call until it returns AVERROR(EAGAIN) or an error.
             // The AVERROR(EAGAIN) return value means that new input data is required to return new output.
             // In this case, continue with sending input.
