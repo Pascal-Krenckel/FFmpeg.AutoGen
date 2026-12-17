@@ -120,7 +120,11 @@ internal class FunctionProcessor
         // so that callbacks of different structs do not all end up as the same "func" type.
         // The "_param" suffix keeps the name apart from the owning callback's own
         // "<name>_func" pointer struct.
-        TypeDefinition parameterType = GetParameterType(parameter.Type, $"{delegateName}_{name}_param");
+        // Callbacks get const char* as byte*, like their return type: marshalling it to a string on every
+        // call is wasted work (av_log callbacks run for each log line, and their fmt only makes sense
+        // together with the va_list, e.g. passed on to av_log_format_line). Callers can still read it
+        // with Marshal.PtrToStringUTF8 when they need a string.
+        TypeDefinition parameterType = GetParameterType(parameter.Type, $"{delegateName}_{name}_param", useString: false);
         return new FunctionParameter
         {
             Name = name,
