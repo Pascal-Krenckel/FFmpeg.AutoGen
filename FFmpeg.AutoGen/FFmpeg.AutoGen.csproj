@@ -4,15 +4,17 @@
 		<TargetFrameworks>net8.0;net9.0;net10.0;netstandard2.1;netstandard2.0</TargetFrameworks>
 		<TargetFrameworks Condition="$([MSBuild]::VersionGreaterThanOrEquals('$(NETCoreSdkVersion)', '11.0'))">$(TargetFrameworks);net11.0</TargetFrameworks>
 		<PackageReleaseNotes>
-			--- 9.0.1.3 ---
-			Recompile code that uses this package: macros that were static readonly are now const, and the
-			fixed-array Span conversions take their operand by reference.
-			Macros: complete C macro parser; 859 macros are const, function-like macros (FFMAX, FFALIGN, ...) are methods.
-			Fixed: duplicate func/func_func callback types; AV_CH_LAYOUT_5POINT0 was 0; *_IDENT strings were truncated.
+			--- 9.1.0 ---
+			Bindings for FFmpeg 9.1.
+			Breaking: recompile code that uses this package. 224 macros that were static readonly are now const,
+			and the fixed-array Span conversions take their operand by reference (in).
+			Breaking: the duplicate func/func_func types are gone; AVCodecContext.execute/execute2 and AVFilterGraph.execute
+			use _AVCodecContext_execute_func_param_func etc.
+			Fixed: AV_CH_LAYOUT_5POINT0 and other layouts built from later macros were 0; *_IDENT strings were truncated.
 			Fixed: fixed-array Span conversions returned dangling spans; IFixedPtrArray.UpdateFrom did nothing.
-			Passing null for a const char* parameter picks the string overload instead of failing with CS0121.
-			Callbacks: on .NET 5+ the _func structs convert explicitly from unmanaged function pointers (const char* as byte*);
-			the log callback also has av_log_set_callback_callback_str with byte* strings.
+			New: function-like macros (FFMAX, FFALIGN, ...) as methods. null for a const char* parameter picks the string overload.
+			New: callback structs convert explicitly from unmanaged function pointers (.NET 5+);
+			av_log_set_callback_callback_str gives the log callback byte* strings on every target.
 
 			--- 9.0.1.2 ---
 			Added net11.0 target framework for .NET 11 support.
