@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
 using System.Text;
@@ -11,9 +12,9 @@ internal static class FunctionExportHelper
 {
     public static IEnumerable<FunctionExport> LoadFunctionExports(string path)
     {
-        IEnumerable<string> libraries = Directory.EnumerateFiles(path, "*.dll");
+        var libraries = new List<(string Path, string Name, int Version)>();
 
-        foreach (string libraryPath in libraries)
+        foreach (string libraryPath in Directory.EnumerateFiles(path, "*.dll"))
         {
             string libraryFullName = Path.GetFileNameWithoutExtension(libraryPath);
             string[] libraryNameParts = libraryFullName.Split('-');
@@ -26,10 +27,19 @@ internal static class FunctionExportHelper
                 continue;
             }
 
-            string libraryName = libraryNameParts[0];
+            libraries.Add((libraryPath, libraryNameParts[0], libraryVersion));
+        }
 
-            foreach (string export in GetExports(libraryPath))
-                yield return new FunctionExport { LibraryName = libraryName, LibraryVersion = libraryVersion, Name = export };
+        // The folder can hold more than one major version of a library, for example avcodec-62.dll left
+        // over next to avcodec-63.dll after an update. Each library must map to one version, so use the newest.
+        foreach (var versions in libraries.GroupBy(l => l.Name, StringComparer.OrdinalIgnoreCase))
+        {
+            var newest = versions.OrderByDescending(l => l.Version).First();
+            foreach (var older in versions.Where(l => l.Version != newest.Version))
+                Console.WriteLine($"Skipping '{Path.GetFileName(older.Path)}': '{Path.GetFileName(newest.Path)}' is newer.");
+
+            foreach (string export in GetExports(newest.Path))
+                yield return new FunctionExport { LibraryName = newest.Name, LibraryVersion = newest.Version, Name = export };
         }
     }
 
