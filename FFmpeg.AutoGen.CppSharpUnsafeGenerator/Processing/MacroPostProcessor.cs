@@ -1,4 +1,6 @@
+using FFmpeg.AutoGen.ClangMacroParser;
 using FFmpeg.AutoGen.ClangMacroParser.Expressions;
+using FFmpeg.AutoGen.ClangMacroParser.Tokenization;
 using FFmpeg.AutoGen.CppSharpUnsafeGenerator.Definitions;
 using System;
 using System.Collections.Generic;
@@ -14,16 +16,29 @@ internal class MacroPostProcessor
     private static readonly Regex EolEscapeRegex =
         new(@"\\\s*[\r\n|\r|\n]\s*", RegexOptions.Compiled | RegexOptions.Multiline);
 
-    // Regex to parse function-like macro definitions: (param1, param2, ...) body
-    private static readonly Regex FunctionMacroRegex =
-        new(@"^\(([^)]*)\)\s*(.+)$", RegexOptions.Compiled | RegexOptions.Singleline);
-
     private readonly ProcessingContext _context;
     private Dictionary<string, IExpression> _macroExpressionMap;
 
-    // Function-like macro definitions with ## token concatenation
-    // Key: macro name, Value: (parameter names, raw body string)
-    private readonly Dictionary<string, (string[] Params, string Body)> _functionMacroMap = [];
+    // C type names that map directly to a C# type when used in a cast.
+    private static readonly Dictionary<string, TypeOrAlias> BuiltinTypes = new()
+    {
+        { "int", typeof(int) },
+        { "signed", typeof(int) },
+        { "signed int", typeof(int) },
+        { "int32_t", typeof(int) },
+        { "unsigned", typeof(uint) },
+        { "unsigned int", typeof(uint) },
+        { "uint32_t", typeof(uint) },
+        { "long long", typeof(long) },
+        { "long long int", typeof(long) },
+        { "signed long long", typeof(long) },
+        { "int64_t", typeof(long) },
+        { "unsigned long long", typeof(ulong) },
+        { "unsigned long long int", typeof(ulong) },
+        { "uint64_t", typeof(ulong) },
+        { "float", typeof(float) },
+        { "double", typeof(double) },
+    };
 
     public MacroPostProcessor(ProcessingContext context) => _context = context;
 
@@ -31,26 +46,46 @@ internal class MacroPostProcessor
     {
         _macroExpressionMap = new Dictionary<string, IExpression>(macros.Count);
 
+        // Function-like macros are not generated themselves, but they are expanded where object-like macros use them.
+        var functionLikeMacros = new Dictionary<string, FunctionLikeMacro>();
         foreach (MacroDefinition macro in macros)
         {
-            string expression = CleanUp(macro.Expression);
+            if (FunctionLikeMacro.TryParse(macro.Name, CleanUp(macro.Expression), macro.IsFunctionLike, out FunctionLikeMacro functionLikeMacro))
+                functionLikeMacros[macro.Name] = functionLikeMacro;
+        }
 
-            // Detect function-like macro definitions with ## (token concatenation)
-            Match funcMatch = FunctionMacroRegex.Match(expression);
-            if (funcMatch.Success && expression.Contains("##"))
-            {
-                string[] parameters = funcMatch.Groups[1].Value.Split(',').Select(p => p.Trim()).ToArray();
-                string body = funcMatch.Groups[2].Value.Trim();
-                _functionMacroMap[macro.Name] = (parameters, body);
-            }
-
+        // Object-like macros are only expanded inside macro arguments, e.g. AV_STRINGIFY(LIBAVCODEC_VERSION).
+        var objectLikeMacros = new Dictionary<string, IReadOnlyList<Token>>();
+        foreach (MacroDefinition macro in macros.Where(m => !functionLikeMacros.ContainsKey(m.Name)))
+        {
             try
             {
-                _macroExpressionMap.Add(macro.Name, ClangMacroParser.Parser.Parse(expression));
+                objectLikeMacros[macro.Name] = Tokenizer.Tokenize(CleanUp(macro.Expression)).ToArray();
             }
             catch (NotSupportedException)
             {
-                Trace.TraceError($"Cannot parse macro expression: {expression}");
+                // not tokenizable, can't be expanded either
+            }
+        }
+
+        // Macros with a hand written C# counterpart (e.g. FFERRTAG, AV_VERSION_INT) stay calls.
+        MacroExpander expander = new(functionLikeMacros.Values, objectLikeMacros, _context.WellKnownMacros.Keys);
+
+        foreach (MacroDefinition macro in macros)
+        {
+            if (functionLikeMacros.ContainsKey(macro.Name))
+                continue;
+
+            string expression = CleanUp(macro.Expression);
+
+            try
+            {
+                IReadOnlyList<Token> tokens = expander.Expand(expression);
+                _macroExpressionMap.Add(macro.Name, ClangMacroParser.Parser.Parse(tokens));
+            }
+            catch (NotSupportedException e)
+            {
+                Trace.TraceError($"Cannot parse macro expression: {expression}: {e.Message}");
             }
             catch (Exception e)
             {
@@ -77,9 +112,12 @@ internal class MacroPostProcessor
 
         macro.TypeName = typeOrAlias.ToString();
         macro.Content = $"{macro.Name} = {CleanUp(macro.Expression)}";
+        macro.IsValid = typeOrAlias.IsType || _context.TypeAliases.ContainsKey(typeOrAlias.Alias);
+        if (!macro.IsValid)
+            return; // keep the original C text in the generated comment
+
         macro.Expression = Serialize(expression);
         macro.IsConst = IsConst(expression);
-        macro.IsValid = typeOrAlias.IsType || _context.TypeAliases.ContainsKey(typeOrAlias.Alias);
     }
 
     private static string CleanUp(string expression)
@@ -92,7 +130,8 @@ internal class MacroPostProcessor
     private TypeOrAlias DeduceType(IExpression expression) => expression switch
     {
         BinaryExpression e => DeduceType(e),
-        UnaryExpression e => DeduceType(e.Operand),
+        UnaryExpression e => e.OperationType == OperationType.Not ? typeof(bool) : DeduceType(e.Operand),
+        ConditionalExpression e => Widest(DeduceType(e.WhenTrue), DeduceType(e.WhenFalse)),
         CastExpression e => GetTypeAlias(e.TargetType),
         CallExpression e => DeduceCallType(e),
         VariableExpression e => DeduceType(e),
@@ -100,12 +139,9 @@ internal class MacroPostProcessor
         _ => throw new NotSupportedException()
     };
 
-    private TypeOrAlias DeduceCallType(CallExpression e)
-    {
-        // Try to expand function-like macros with ## token concatenation
-        IExpression expanded = TryExpandFunctionMacro(e);
-        return expanded != null ? DeduceType(expanded) : GetWellKnownMacroType(e.Name);
-    }
+    private TypeOrAlias DeduceCallType(CallExpression e) => GetWellKnownMacroType(e.Name);
+
+    private static TypeOrAlias Widest(TypeOrAlias left, TypeOrAlias right) => left.Precedence > right.Precedence ? right : left;
 
     private TypeOrAlias DeduceType(BinaryExpression expression)
     {
@@ -114,8 +150,11 @@ internal class MacroPostProcessor
             return typeof(bool);
 
         TypeOrAlias leftType = DeduceType(expression.Left);
+        if (operationType.IsShift())
+            return leftType; // the type of a shift is the type of its left operand
+
         TypeOrAlias rightType = DeduceType(expression.Right);
-        return leftType.Precedence > rightType.Precedence ? rightType : leftType;
+        return Widest(leftType, rightType);
     }
 
     private TypeOrAlias DeduceType(VariableExpression expression) =>
@@ -147,79 +186,18 @@ internal class MacroPostProcessor
             }
             case UnaryExpression e:
                 return new UnaryExpression(e.OperationType, Rewrite(e.Operand));
+            case ConditionalExpression e:
+                return new ConditionalExpression(Rewrite(e.Condition), Rewrite(e.WhenTrue), Rewrite(e.WhenFalse));
             case CastExpression e:
                 return new CastExpression(e.TargetType, Rewrite(e.Operand));
             case CallExpression e:
-                return RewriteCall(e);
+                return new CallExpression(e.Name, e.Arguments.Select(Rewrite));
             case VariableExpression e:
                 return Rewrite(e);
             case ConstantExpression e:
                 return e;
             default:
                 return expression;
-        }
-    }
-
-    private IExpression RewriteCall(CallExpression e)
-    {
-        // Try to expand function-like macros with ## token concatenation
-        IExpression expanded = TryExpandFunctionMacro(e);
-        return expanded != null ? Rewrite(expanded) : new CallExpression(e.Name, e.Arguments.Select(Rewrite));
-    }
-
-    /// <summary>
-    /// Expands function-like macros that use ## token concatenation.
-    /// E.g. AV_PIX_FMT_NE(GRAY10BE, GRAY10LE) with body "AV_PIX_FMT_##le"
-    /// → substitutes le=GRAY10LE → evaluates ## → "AV_PIX_FMT_GRAY10LE" → VariableExpression
-    /// </summary>
-    private IExpression TryExpandFunctionMacro(CallExpression call)
-    {
-        if (!_functionMacroMap.TryGetValue(call.Name, out (string[] Params, string Body) macroDef))
-            return null;
-
-        IExpression[] args = call.Arguments.ToArray();
-        if (args.Length != macroDef.Params.Length)
-            return null;
-
-        // Build parameter → argument name map
-        var paramMap = new Dictionary<string, string>();
-        for (int i = 0; i < macroDef.Params.Length; i++)
-        {
-            if (args[i] is VariableExpression varExpr)
-                paramMap[macroDef.Params[i]] = varExpr.Name;
-            else if (args[i] is ConstantExpression constExpr)
-                paramMap[macroDef.Params[i]] = constExpr.Value.ToString();
-            else
-                return null; // Can't expand non-trivial arguments
-        }
-
-        // Substitute parameters in the body and evaluate ## concatenation
-        string body = macroDef.Body;
-
-        // First substitute parameters (both with ## and standalone)
-        foreach ((string param, string arg) in paramMap)
-            body = body.Replace(param, arg);
-
-        // Then evaluate ## (token concatenation = string join)
-        body = body.Replace("##", "");
-        body = body.Replace("  ", " ").Trim();
-
-        // Try to parse the result as a single identifier/expression
-        if (string.IsNullOrWhiteSpace(body))
-            return null;
-
-        // If result is a single token (no spaces, no operators), treat as variable
-        if (!body.Contains(' ') && !body.Contains('('))
-            return new VariableExpression(body);
-
-        // Otherwise try to parse as expression
-        try
-        {
-            return ClangMacroParser.Parser.Parse(body);
-        }
-        catch
-        {
-            return null;
         }
     }
 
@@ -231,8 +209,10 @@ internal class MacroPostProcessor
     private string Serialize(IExpression expression) => expression switch
     {
         BinaryExpression e =>
-            $"{Serialize(e.Left)} {e.OperationType.ToOperationTypeString()} {Serialize(e.Right)}",
-        UnaryExpression e => $"{e.OperationType.ToOperationTypeString()}{Serialize(e.Operand)}",
+            $"{SerializeOperand(e.Left, e.OperationType.GetPrecedence(), false)} {e.OperationType.ToOperationTypeString()} {SerializeOperand(e.Right, e.OperationType.GetPrecedence(), true)}",
+        UnaryExpression e => $"{e.OperationType.ToOperationTypeString()}{SerializeOperand(e.Operand, OperationTypeExtensions.UnaryPrecedence, true)}",
+        ConditionalExpression e =>
+            $"{SerializeOperand(e.Condition, OperationTypeExtensions.ConditionalPrecedence, false)} ? {Serialize(e.WhenTrue)} : {SerializeOperand(e.WhenFalse, OperationTypeExtensions.ConditionalPrecedence, true)}",
         CastExpression e => $"({GetTypeAlias(e.TargetType)})({Serialize(e.Operand)})",
         CallExpression e => $"{e.Name}({string.Join(", ", e.Arguments.Select(Serialize))})",
         VariableExpression e => e.Name,
@@ -240,12 +220,34 @@ internal class MacroPostProcessor
         _ => throw new NotSupportedException()
     };
 
+    /// <summary>Serializes an operand, adding parentheses where C# precedence would otherwise change its meaning.</summary>
+    private string SerializeOperand(IExpression operand, int parentPrecedence, bool isRightOperand)
+    {
+        int precedence = operand switch
+        {
+            BinaryExpression b => b.OperationType.GetPrecedence(),
+            ConditionalExpression => OperationTypeExtensions.ConditionalPrecedence,
+            UnaryExpression => OperationTypeExtensions.UnaryPrecedence,
+            _ => 0
+        };
+
+        // "- -x" must not become "--x"; unary operands always get parentheses when they are compound
+        bool needsParentheses = parentPrecedence == OperationTypeExtensions.UnaryPrecedence
+            ? precedence > 0
+            : precedence > parentPrecedence || (isRightOperand && precedence == parentPrecedence);
+
+        string serialized = Serialize(operand);
+        return needsParentheses ? $"({serialized})" : serialized;
+    }
+
     internal TypeOrAlias GetWellKnownMacroType(string macroName) => _context.WellKnownMacros.TryGetValue(macroName, out TypeOrAlias alias)
             ? alias
             : _context.WellKnownEnumItems.TryGetValue(macroName, out _) ? new TypeOrAlias(typeof(int)) : new TypeOrAlias(macroName);
 
     internal TypeOrAlias GetTypeAlias(string typeName) =>
-        _context.TypeAliases.TryGetValue(typeName, out TypeOrAlias alias) ? alias : typeName;
+        _context.TypeAliases.TryGetValue(typeName, out TypeOrAlias alias) ? alias
+        : BuiltinTypes.TryGetValue(typeName, out alias) ? alias
+        : typeName;
 
     private string Serialize(object value)
     {
@@ -272,6 +274,7 @@ internal class MacroPostProcessor
     {
         BinaryExpression e => IsConst(e.Left) && IsConst(e.Right),
         UnaryExpression e => IsConst(e.Operand),
+        ConditionalExpression e => IsConst(e.Condition) && IsConst(e.WhenTrue) && IsConst(e.WhenFalse),
         CastExpression e => IsConst(e.Operand),
         CallExpression _ => false,
         VariableExpression e => _macroExpressionMap.TryGetValue(e.Name, out IExpression nested) && nested != null &&

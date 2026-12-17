@@ -5,6 +5,12 @@ namespace FFmpeg.AutoGen.CppSharpUnsafeGenerator.Definitions;
 internal record MacroDefinition : IDefinition, ICanGenerateXmlDoc
 {
     public string Expression { get; set; }
+
+    /// <summary>
+    /// Whether the #define is function-like, i.e. its name is directly followed by '('.
+    /// Null when the definition couldn't be found in its header.
+    /// </summary>
+    public bool? IsFunctionLike { get; init; }
     public string TypeName { get; set; }
     public bool IsValid { get; set; }
     public bool IsConst { get; set; }

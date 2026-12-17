@@ -1,18 +1,27 @@
-﻿namespace FFmpeg.AutoGen.ClangMacroParser.Tokenization
+namespace FFmpeg.AutoGen.ClangMacroParser.Tokenization
 {
     public static class TokenExtensions
     {
         public static bool IsIdentifier(this Token token) =>
             token.TokenType == TokenType.Identifier;
 
+        public static bool IsIdentifier(this Token token, string value) =>
+            token.TokenType == TokenType.Identifier && token.Value == value;
+
         public static bool IsOperator(this Token token) =>
             token.TokenType == TokenType.Operator;
+
+        public static bool IsOperator(this Token token, string value) =>
+            token.TokenType == TokenType.Operator && token.Value == value;
 
         public static bool IsConstant(this Token token) =>
             token.TokenType == TokenType.Number || token.TokenType == TokenType.Char || token.TokenType == TokenType.String;
 
         public static bool IsKeyword(this Token token) =>
             token.TokenType == TokenType.Keyword;
+
+        public static bool IsKeyword(this Token token, string value) =>
+            token.TokenType == TokenType.Keyword && token.Value == value;
 
         public static bool IsString(this Token token) =>
             token.TokenType == TokenType.String;
